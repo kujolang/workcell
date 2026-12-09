@@ -186,7 +186,7 @@ func valid_runtime_class(value, label) {
     return {"ok": true}
 }
 
-func valid_image_digest(value, label) {
+export func valid_image_digest(value, label) {
     if type(value) != "string"||value == ""||starts_with(value, "sha256:") == false||len(value) != 71 {
         return {"ok": false, "error": label + " must be a sha256 digest"}
     }

@@ -56,6 +56,10 @@ func cleanup_verification_container(container_name, backend) {
 }
 
 export func run_verification_checks(definition, workspace, run_identifier, secrets, workload_succeeded) {
+    return run_verification_checks_for_image(definition, workspace, run_identifier, secrets, workload_succeeded, "")
+}
+
+export func run_verification_checks_for_image(definition, workspace, run_identifier, secrets, workload_succeeded, image_id) {
     definition_check := validate_definition(definition)
     if definition_check["ok"] == false {
         return definition_check
@@ -88,7 +92,7 @@ export func run_verification_checks(definition, workspace, run_identifier, secre
             results = push(results, {"name": check["name"], "command": safe_command(check["command"], secret_values), "status": "blocked", "exit_code": null, "stdout": "", "stderr": redact(policy["error"], secret_values), "stdout_truncated": false, "stderr_truncated": false, "cleanup_status": "not-started"})
             return {"ok": false, "checks": results, "error": "could not build verification policy for " + check["name"]}
         }
-        container := backend_execute(check_definition, policy, {})
+        container := backend_execute(check_definition, policy, {"image_id": image_id})
         if container["ok"] == false {
             cleanup := cleanup_verification_container(policy["container_name"], definition["runtime"]["backend"])
             results = push(results, {"name": check["name"], "command": safe_command(check["command"], secret_values), "status": "blocked", "exit_code": null, "stdout": "", "stderr": redact(container["error"], secret_values), "stdout_truncated": false, "stderr_truncated": false, "cleanup_status": cleanup["status"]})

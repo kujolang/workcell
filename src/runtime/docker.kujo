@@ -2,7 +2,7 @@
 
 from src.util import get_or, lines_of, path_has_symlink, process_error, process_ok, project_version, run_argv, run_argv_options
 from src.policy.policy import spawn_options
-from src.domain.definition import validate_definition
+from src.domain.definition import valid_image_digest, validate_definition
 
 func process_field(result, key, fallback) {
     if type(result) == "dict" {
@@ -156,13 +156,16 @@ export func image_metadata(image, backend) {
     if process_ok(image_id_result) == false {
         return {"ok": false, "error": process_error(image_id_result, "inspect Docker image " + image)}
     }
-    repo_result := runtime_result(backend, ["image", "inspect", "--format", "{{index .RepoDigests 0}}", image], 15000)
-    platform_result := runtime_result(backend, ["image", "inspect", "--format", "{{.Os}}/{{.Architecture}}", image], 15000)
-    labels_result := runtime_result(backend, ["image", "inspect", "--format", "{{json .Config.Labels}}", image], 15000)
-    image_id := trim(image_id_result.stdout)
+    local_id := trim(image_id_result.stdout)
+    mut image_id := local_id
     if starts_with(image_id, "sha256:") == false {
         image_id = "sha256:" + image_id
     }
+    id_check := valid_image_digest(image_id, "resolved local image ID")
+    if id_check["ok"] == false {return id_check}
+    repo_result := runtime_result(backend, ["image", "inspect", "--format", "{{index .RepoDigests 0}}", local_id], 15000)
+    platform_result := runtime_result(backend, ["image", "inspect", "--format", "{{.Os}}/{{.Architecture}}", local_id], 15000)
+    labels_result := runtime_result(backend, ["image", "inspect", "--format", "{{json .Config.Labels}}", local_id], 15000)
     repo_digest := ""
     if process_ok(repo_result) {
         repo_digest = trim(repo_result.stdout)
@@ -251,9 +254,17 @@ func verify_image(definition, source_root, image, digest) {
         if file_exists(key_path) == false||path_has_symlink(key_path) {
             return {"ok": false, "error": "runtime.signature_key does not exist or contains a symlink: " + key_path}
         }
-        signature := run_argv(["cosign", "verify", "--key", key_path, image], 120000)
+        digest_parts := split(digest, "@")
+        if len(digest_parts) != 2||valid_image_digest(digest_parts[1], "image manifest digest")["ok"] == false {
+            return {"ok": false, "error": "runtime.signature_key requires a repository digest for the local image"}
+        }
+        image_parts := split(split(image, "@")[0], "/")
+        last_part := len(image_parts) - 1
+        image_parts[last_part] = split(image_parts[last_part], ":")[0]
+        signed_reference := join(image_parts, "/") + "@" + digest_parts[1]
+        signature := run_argv(["cosign", "verify", "--key", key_path, signed_reference], 120000)
         if process_ok(signature) == false {
-            return {"ok": false, "error": process_error(signature, "cosign verify " + image), "stdout": get_or(signature, "stdout", ""), "stderr": get_or(signature, "stderr", "")}
+            return {"ok": false, "error": process_error(signature, "cosign verify " + signed_reference), "stdout": get_or(signature, "stdout", ""), "stderr": get_or(signature, "stderr", "")}
         }
     }
     return {"ok": true}
@@ -381,7 +392,22 @@ export func run_container(definition, policy, stream_options) {
         }
         options["options"] := process_options
     }
-    result := run_argv_options(policy["docker_args"], options["options"])
+    mut argv := policy["docker_args"]
+    image_id := get_or(stream_options, "image_id", "")
+    if image_id != "" {
+        id_check := valid_image_digest(image_id, "resolved local image ID")
+        if id_check["ok"] == false {return id_check}
+        image_index := len(argv) - len(definition["command"]) - 1
+        if image_index < 0||argv[image_index] != definition["runtime"]["image"] {
+            return {"ok": false, "stage": "starting", "error": "container policy image does not match the definition"}
+        }
+        if policy["runtime_backend"] == "podman" {
+            argv[image_index] = substring(image_id, 7, len(image_id))
+        } else {
+            argv[image_index] = image_id
+        }
+    }
+    result := run_argv_options(argv, options["options"])
     if result.success == false&&result.timed_out == false&&result.exitcode == 125 {
         state_result := runtime_result(policy["runtime_backend"], ["inspect", "--format", "{{.State.Status}}", policy["container_name"]], 10000)
         if process_ok(state_result)&&trim(state_result.stdout) == "exited" {

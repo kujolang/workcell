@@ -7,7 +7,7 @@ from src.receipts.manifest import write_manifest
 from src.backend.oci.driver import backend_destroy, backend_ensure_image, backend_execute, backend_logs, backend_stop
 from src.util import ensure_dir, env_secret_stream_values, get_or, path_has_symlink, path_within, redact_with_env, run_id
 from src.workspace.workspace import changed_files_from_details, change_details, cleanup_workspace, create_workspace_for_user, find_symlink_with_limits, inspect_repository, make_patch, temp_root, write_change_report_from_details
-from src.verification.verification import run_verification_checks
+from src.verification.verification import run_verification_checks_for_image
 from src.policy.policy import build_policy
 from src.integrations.integrations import dry_run_integrations, run_integrations
 from src.evidence.preservation import write_preservation_outcome, validate_preservation_intent
@@ -259,7 +259,8 @@ export func run_workcell(definition_path, repo_path, requested_output, flags) {
     stream_options := {
         "stream_stdout_path": output_dir + "/stdout.log",
         "stream_stderr_path": output_dir + "/stderr.log",
-        "redact_values": env_secret_stream_values(definition["secrets"])
+        "redact_values": env_secret_stream_values(definition["secrets"]),
+        "image_id": image["image_id"]
     }
     cancel_file := get_or(flags, "cancel_file", "")
     if type(cancel_file) == "string"&&cancel_file != "" {stream_options["cancel_file"] := cancel_file}
@@ -392,7 +393,7 @@ export func run_workcell(definition_path, repo_path, requested_output, flags) {
     }
     verification := receipt["verification"]
     verification["verification_succeeded"] := execution_success&&workspace_safe&&logs_ok&&patch["ok"]&&change_report["ok"]
-    verification_run := run_verification_checks(definition, workspace, run_identifier, definition["secrets"], execution_success&&workspace_safe)
+    verification_run := run_verification_checks_for_image(definition, workspace, run_identifier, definition["secrets"], execution_success&&workspace_safe, image["image_id"])
     verification["checks"] := verification_run["checks"]
     verification["verification_succeeded"] := verification["verification_succeeded"]&&verification_run["ok"]
     receipt["verification"] := verification

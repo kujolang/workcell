@@ -158,6 +158,12 @@ test('provider log normalization enforces one combined byte bound', () => {
   assert.equal(bounded.truncated, true);
 });
 
+test('combined log byte budget keeps complete UTF-8 characters', () => {
+  assert.deepEqual(boundLogs('Aé', 'B', 2), { stdout: 'A', stderr: 'B', truncated: true });
+  assert.deepEqual(boundLogs('é', '😀', 5), { stdout: 'é', stderr: '', truncated: true });
+  assert.deepEqual(boundLogs('é', '😀', 6), { stdout: 'é', stderr: '😀', truncated: false });
+});
+
 test('workspace delta parser preserves modified, untracked, and rename paths', () => {
   assert.deepEqual(parseWorkspaceStatus(' M changed.txt\0?? new.txt\0R  old.txt\0renamed.txt\0'), ['changed.txt', 'new.txt', 'old.txt', 'renamed.txt']);
   assert.throws(() => parseWorkspaceStatus('malformed\0'), { code: 'WORKSPACE_COLLECT' });

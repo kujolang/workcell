@@ -12,3 +12,5 @@ Commands run from `adapters/official`:
 - `npm test`
 
 The bundled node-tar advisories remain open. This change preserves the package graph.
+
+The follow-up keeps combined stdout and stderr within the requested UTF-8 byte budget. A character that would exceed the limit is omitted, preserving a valid prefix. The unused bytes can be applied to stderr. The truncation flag records omitted output. The full adapter suite passed all 32 tests after this change, and the regenerated package integrity metadata passed verification.

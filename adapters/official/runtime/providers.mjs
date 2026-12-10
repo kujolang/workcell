@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { StringDecoder } from 'node:string_decoder';
 import { archiveDownloadLimit, credential, executionEnvironment, handle, packageBytes, redactOutput, shellCommand, shellQuote, writeBoundedStream } from './protocol.mjs';
 
 function resourceId(req) { return req.payload.handle.resource_ids[0].id; }
@@ -50,7 +51,21 @@ export const daytona = {
 };
 
 function commandData(provider, req, exitCode, stdout, stderr) { const safeStdout = redactOutput(req, stdout, provider); const safeStderr = redactOutput(req, stderr, provider); const bounded = boundLogs(safeStdout, safeStderr, req.payload.max_output_bytes); return { events: [bounded.stdout ? { stream: 'stdout', bytes: bounded.stdout } : null, bounded.stderr ? { stream: 'stderr', bytes: bounded.stderr } : null].filter(Boolean), data: { handle: req.payload.handle, command_id: `${req.run_id}-command`, terminal: { status: 'exited', exit_code: exitCode, signal: null, reason: 'provider-exit', timed_out: false, cancelled: false, certainty: 'terminal' }, logs: { stdout_bytes: Buffer.byteLength(bounded.stdout), stderr_bytes: Buffer.byteLength(bounded.stderr), truncated: bounded.truncated, complete: !bounded.truncated, ordering: 'per-stream' } } }; }
-export function boundLogs(stdout, stderr, maximum) { const limit = Number.isSafeInteger(maximum) && maximum > 0 ? maximum : 4_000_000; const out = Buffer.from(String(stdout)); const first = out.subarray(0, limit); const remaining = Math.max(0, limit - first.length); const err = Buffer.from(String(stderr)); const second = err.subarray(0, remaining); return { stdout: first.toString('utf8'), stderr: second.toString('utf8'), truncated: out.length + err.length > limit }; }
+export function boundLogs(stdout, stderr, maximum) {
+  const limit = Number.isSafeInteger(maximum) && maximum > 0 ? maximum : 4_000_000;
+  const out = Buffer.from(String(stdout));
+  const err = Buffer.from(String(stderr));
+  // A decoder's write retains an incomplete trailing character. Omitting that
+  // character keeps the text valid without spending extra bytes on a replacement.
+  const first = new StringDecoder('utf8').write(out.subarray(0, limit));
+  const firstBytes = Buffer.byteLength(first);
+  const second = new StringDecoder('utf8').write(err.subarray(0, limit - firstBytes));
+  return {
+    stdout: first,
+    stderr: second,
+    truncated: firstBytes + Buffer.byteLength(second) < out.length + err.length,
+  };
+}
 export function ownedMetadata(metadata, ownership, runKey, nonceKey) { return Boolean(metadata && metadata[runKey] === ownership.run_id && metadata[nonceKey] === ownership.nonce); }
 async function vercelCommand(sandbox, command) { const result = await sandbox.runCommand('sh', ['-lc', command]); return { exitCode: result.exitCode, stdout: await result.stdout(), stderr: await result.stderr() }; }
 async function daytonaCommand(sandbox, command) { const result = await sandbox.process.executeCommand(command, '/workspace'); return { exitCode: result.exitCode, stdout: result.result || '', stderr: '' }; }

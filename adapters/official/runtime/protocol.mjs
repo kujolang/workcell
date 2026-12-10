@@ -132,8 +132,8 @@ export function redactOutput(req, output, provider) {
 }
 
 export function redactError(req, error, provider) {
-  let message = String(error?.message || error).slice(0, 2048);
-  return redactOutput(req, message, provider);
+  const message = String(error?.message || error);
+  return redactOutput(req, message, provider).slice(0, 2048);
 }
 
 export function shellQuote(value) { return `'${String(value).replaceAll("'", "'\\''")}'`; }

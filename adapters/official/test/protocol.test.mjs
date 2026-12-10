@@ -7,7 +7,7 @@ import { Readable } from 'node:stream';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { archiveDownloadLimit, writeBoundedStream } from '../runtime/protocol.mjs';
+import { archiveDownloadLimit, redactError, writeBoundedStream } from '../runtime/protocol.mjs';
 import { boundLogs, ownedMetadata, parseWorkspaceStatus } from '../runtime/providers.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -102,6 +102,23 @@ test('adapter errors redact workload and provider secrets', () => {
   const result = spawnSync(path.join(root, 'e2b', 'workcell-backend-e2b'), ['protocol'], { input: `${JSON.stringify(req)}\n`, encoding: 'utf8', env: { E2B_API_KEY: 'provider-secret-value', WORKLOAD_TOKEN: 'workload-secret-value' } });
   assert.equal(result.stdout.includes('provider-secret-value'), false);
   assert.equal(result.stdout.includes('workload-secret-value'), false);
+});
+
+test('adapter error size cap preserves secret redaction', () => {
+  const name = 'WORKCELL_TEST_REDACT_ERROR';
+  const prior = process.env[name];
+  const value = 'fixture-credential-for-test-only';
+  process.env[name] = value;
+  try {
+    const request = { profile: { credential_ref: `env:${name}` } };
+    const prefix = '.'.repeat(2038);
+    for (const example of [value, Buffer.from(value).toString('base64')]) {
+      assert.equal(redactError(request, new Error(prefix + example), 'e2b'), prefix + '[REDACTED]');
+    }
+  } finally {
+    if (prior === undefined) delete process.env[name];
+    else process.env[name] = prior;
+  }
 });
 
 test('adapter log events redact raw and encoded workload secrets', () => {

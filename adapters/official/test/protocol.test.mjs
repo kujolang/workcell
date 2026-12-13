@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { access, copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { access, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { Readable } from 'node:stream';
 import os from 'node:os';
@@ -148,6 +148,26 @@ test('artifact transport aborts and removes an oversized partial file', async ()
   const destination = path.join(directory, 'artifacts.tar');
   await assert.rejects(writeBoundedStream(destination, Readable.from([Buffer.alloc(4), Buffer.alloc(4)]), 7), { code: 'ARTIFACT_LIMIT' });
   await assert.rejects(access(destination));
+});
+
+test('artifact transport cancels a web stream and preserves the size error', async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'workcell-adapter-web-stream-'));
+  const destination = path.join(directory, 'artifacts.tar');
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(Buffer.from('abcd'));
+      controller.enqueue(Buffer.from('efgh'));
+    },
+    cancel() { cancelled = true; },
+  });
+  try {
+    await assert.rejects(writeBoundedStream(destination, stream, 7), { code: 'ARTIFACT_LIMIT' });
+    assert.equal(cancelled, true);
+    await assert.rejects(access(destination), { code: 'ENOENT' });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
 test('provider log normalization enforces one combined byte bound', () => {

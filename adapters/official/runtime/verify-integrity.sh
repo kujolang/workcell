@@ -25,7 +25,7 @@ verify() {
 }
 
 verify "runtime/adapter.mjs" "37a2f18269f61e4062f30ffe3d364d45f97abfaae16a6c1423e135a276af4779"
-verify "runtime/protocol.mjs" "65c95cb52334542bc5d896a3d5d25a2634abc10e2a538fc83ac782de159fa08d"
+verify "runtime/protocol.mjs" "a3e832898fe2edaf3dbf3620515e85e9c105edcd7b9bb3d94a2444b762fdf293"
 verify "runtime/providers.mjs" "16ee2fe2c50586468981eebe52e58b085e572991114de944be054f40568787f4"
 verify "package.json" "6fd0475f906ef3f7592f18809a45ff69895d0e78e056bfa93026627232e17d1c"
 verify "npm-shrinkwrap.json" "b1712c389dac75d8f74bec73570bbab4d7c7c0ba8f363e9a847c31dcf162fce0"

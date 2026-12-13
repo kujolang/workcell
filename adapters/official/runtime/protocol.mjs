@@ -241,11 +241,9 @@ export async function writeBoundedStream(filePath, stream, maxBytes) {
       const data = Buffer.from(chunk);
       bytes += data.length;
       if (bytes > maxBytes) {
-        if (typeof stream.destroy === 'function') stream.destroy();
-        else if (typeof stream.cancel === 'function') await stream.cancel();
         throw Object.assign(new Error(`artifact archive exceeded transport bound ${maxBytes}`), { code: 'ARTIFACT_LIMIT' });
       }
-      await file.write(data);
+      await file.writeFile(data);
     }
     await file.sync();
   } catch (error) {

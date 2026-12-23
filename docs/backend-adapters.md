@@ -24,7 +24,7 @@ npm ci --ignore-scripts
 npm test
 ```
 
-Versions are pinned by `npm-shrinkwrap.json`. E2B uses `e2b` 2.66.0, Vercel uses `@vercel/sandbox` 3.2.1, and Daytona uses `@daytona/sdk` 0.214.0. Live-provider API drift is not covered by offline fixture success.
+Versions are pinned by `npm-shrinkwrap.json`. E2B uses `e2b` 2.68.0, Vercel uses `@vercel/sandbox` 3.2.1, and Daytona uses `@daytona/sdk` 0.240.0. Live-provider API drift is not covered by offline fixture success.
 
 ## Definition and host profile
 

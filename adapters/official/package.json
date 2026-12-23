@@ -32,9 +32,9 @@
     "node": ">=22.23.4 <23 || >=24.22.1 <25 || >=26.12.1"
   },
   "dependencies": {
-    "@daytona/sdk": "0.214.0",
+    "@daytona/sdk": "0.240.0",
     "@vercel/sandbox": "3.2.1",
-    "e2b": "2.66.0",
+    "e2b": "2.68.0",
     "braces": "file:vendor/braces"
   },
   "bundleDependencies": [

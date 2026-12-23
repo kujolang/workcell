@@ -5,7 +5,7 @@ Experimental Wave C beta (opt-in, bounded single-effect required/deny; alpha ret
 
 Experimental addition: [local Git effect assurance prototype](docs/effect-assurance-prototype.md), separate from stable execution and preservation.
 
-[![Version](https://img.shields.io/badge/version-1.3.0-black)](https://github.com/kujolang/workcell/releases/tag/v1.3.0)
+[![Version](https://img.shields.io/badge/version-1.3.1-black)](https://github.com/kujolang/workcell/releases/tag/v1.3.1)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 [![built with Kujo](https://img.shields.io/badge/built%20with-Kujo-white.svg)](https://github.com/kujolang/kujo)
 [![CI](https://github.com/kujolang/workcell/actions/workflows/ci.yml/badge.svg)](https://github.com/kujolang/workcell/actions/workflows/ci.yml)
@@ -33,7 +33,7 @@ Supported host classes are Linux with Docker Engine or rootless Docker/Podman, a
 
 ## Requirements and installation
 
-- Kujo 1.6.0 at commit `44af277848173664f72ca85f2a1b3b98d634ecdd` (the exact pin is in `RUNTIME_VERSION`).
+- Kujo 1.11.0 at commit `82c79a67849d8b8c1ddf6998df3a64dea2c7aadc` (the exact pin is in `RUNTIME_VERSION`).
 - Git and `jq`.
 - Docker for the default backend, or Podman on a supported Linux host.
 - A clean Git source repository for execution. Workcell refuses dirty sources by default so it cannot silently omit user changes.
@@ -43,17 +43,17 @@ Workcell is distributed as a source archive and can also run directly from a che
 ```bash
 git clone https://github.com/kujolang/workcell.git
 cd workcell
-git checkout v1.3.0
-export KUJO=/path/to/kujo-1.6.0/kujo
+git checkout v1.3.1
+export KUJO=/path/to/kujo-1.11.0/kujo
 ./bin/workcell --version
 ```
 
-The `v1.3.0` tag contains the stable source release. Its Docker and Podman lifecycle remains the stable contract. The provider-neutral definitions, backend protocol, portable receipts, and remote adapters included in the source remain alpha until each provider passes live certification. The launcher reads `KUJO` and does not download or replace the runtime.
+The `v1.3.1` tag contains the stable source release. Its Docker and Podman lifecycle remains the stable contract. The provider-neutral definitions, backend protocol, portable receipts, and remote adapters included in the source remain alpha until each provider passes live certification. The launcher reads `KUJO` and does not download or replace the runtime.
 
 ## Quick Start
 
 ```bash
-export KUJO=/path/to/kujo-1.6.0/kujo
+export KUJO=/path/to/kujo-1.11.0/kujo
 docker build --tag kujolang/workcell-base:local docker/
 ./bin/workcell init
 ./bin/workcell validate --file workcell.json
@@ -177,7 +177,7 @@ Containers are not universal isolation. Workcell trusts the selected engine and 
 
 ## Compatibility and upgrades
 
-Workcell follows semantic versioning for the product. The `workcell-definition/v1`, `workcell-cli/v1`, `workcell-receipt/v1`, `workcell-manifest/v1`, and other evidence identifiers are independent contract versions; product 1.3.0 does not rename them. Additive fields may appear within a v1 contract. Removing or repurposing a field or exit code requires a new contract identifier and migration notes.
+Workcell follows semantic versioning for the product. The `workcell-definition/v1`, `workcell-cli/v1`, `workcell-receipt/v1`, `workcell-manifest/v1`, and other evidence identifiers are independent contract versions; product 1.3.1 does not rename them. Additive fields may appear within a v1 contract. Removing or repurposing a field or exit code requires a new contract identifier and migration notes.
 
 Patch releases contain compatible fixes. Minor releases may add optional CLI or schema surface with safe defaults. A future product major may change supported contracts only with changelog and migration guidance. Pin both the Workcell release and Kujo runtime commit for reproducible automation. See the [API compatibility policy](docs/api-compatibility.md).
 
@@ -186,7 +186,7 @@ Patch releases contain compatible fixes. Minor releases may add optional CLI or 
 Run the offline release gates with the pinned runtime:
 
 ```bash
-export KUJO=/path/to/kujo-1.6.0/kujo
+export KUJO=/path/to/kujo-1.11.0/kujo
 ./bin/workcell --help
 ./bin/workcell --version
 ./bin/workcell validate --file workcell.json

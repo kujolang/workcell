@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 KUJO_SOURCE="${1:-}"
-KUJO_COMMIT="44af277848173664f72ca85f2a1b3b98d634ecdd"
+KUJO_COMMIT="82c79a67849d8b8c1ddf6998df3a64dea2c7aadc"
 
 if [ -z "$KUJO_SOURCE" ]; then
   echo "usage: $0 /path/to/kujo-source" >&2

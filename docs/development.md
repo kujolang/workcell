@@ -2,15 +2,15 @@
 
 ## Runtime
 
-Use Kujo 1.6.0 built from the exact commit in `RUNTIME_VERSION`, not the unrelated Python package named `kujo` and not a newer checkout that happens to report the same semantic version.
+Use Kujo 1.11.0 built from the exact commit in `RUNTIME_VERSION`, not the unrelated Python package named `kujo` and not a newer checkout that happens to report the same semantic version.
 
 ```bash
-export KUJO=/path/to/kujo-1.6.0/target/release/kujo
-test "$(git -C /path/to/kujo-1.6.0 rev-parse HEAD)" = "$(cat RUNTIME_VERSION)"
+export KUJO=/path/to/kujo-1.11.0/target/release/kujo
+test "$(git -C /path/to/kujo-1.11.0 rev-parse HEAD)" = "$(cat RUNTIME_VERSION)"
 "$KUJO" --version
 ```
 
-The v1.6.0 runtime commit is `44af277848173664f72ca85f2a1b3b98d634ecdd`.
+The v1.11.0 runtime commit is `82c79a67849d8b8c1ddf6998df3a64dea2c7aadc`.
 
 ## Offline and quality gates
 

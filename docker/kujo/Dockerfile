@@ -1,7 +1,7 @@
 # Pinned Kujo tool image for the project-check example.
 FROM rust:1.96.0-alpine3.22@sha256:8c6ab6493f2e93ee7c21781bc599a7e07278aceb15fefb968144d7e4cf8c9a04 AS builder
 
-ARG KUJO_COMMIT=44af277848173664f72ca85f2a1b3b98d634ecdd
+ARG KUJO_COMMIT=82c79a67849d8b8c1ddf6998df3a64dea2c7aadc
 
 RUN apk add --no-cache git musl-dev openssl-dev pkgconfig
 RUN git clone https://github.com/kujolang/kujo.git /src/kujo \

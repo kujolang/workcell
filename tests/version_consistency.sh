@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 KUJO="${KUJO:-kujo}"
 VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION")"
-RELEASED_KUJO_COMMIT="44af277848173664f72ca85f2a1b3b98d634ecdd"
+RELEASED_KUJO_COMMIT="82c79a67849d8b8c1ddf6998df3a64dea2c7aadc"
 
 toml_value() {
   local file="$1"
@@ -41,7 +41,7 @@ test "$(grep -Fc "ARG KUJO_COMMIT=$KUJO_COMMIT" "$ROOT/docker/kujo/Dockerfile.lo
 test "$(grep -Fc "KUJO_COMMIT=\"$KUJO_COMMIT\"" "$ROOT/docker/kujo/build-local.sh")" -eq 1
 
 test "$(KUJO="$KUJO" "$ROOT/bin/workcell" --version)" = "Workcell $VERSION"
-expected_runtime="${WORKCELL_TEST_KUJO_VERSION:-1.6.0}"
+expected_runtime="${WORKCELL_TEST_KUJO_VERSION:-1.11.0}"
 [[ "$expected_runtime" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 test "$("$KUJO" --version)" = "kujo $expected_runtime"
 

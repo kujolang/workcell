@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.3.1 - 2026-12-23
 
+- Verify compatibility with the official Kujo 1.11.0 release.
+- Update the experimental adapters to Daytona 0.240.0 and E2B 2.68.0 to ship tar 8.1.12. This does not promote remote adapters.
+- Bind execution to the prepared OCI image, validate complete byte counts and limit archive expansion. Bound adapter errors after redaction.
 - Speed up workspace change collection with bounded parallel file-type probes
   and skip Git binary statistics when no tracked files changed.
 - Hash each listed file once during run evidence verification and retain a

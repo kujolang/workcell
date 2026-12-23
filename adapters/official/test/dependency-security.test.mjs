@@ -78,21 +78,24 @@ test('normal patterns and Daytona COPY discovery remain compatible', async () =>
   assert.deepEqual(braces.expand('\\{literal\\}'), ['{literal}']);
   assert.equal(braces.stringify(braces.parse('a/{b,c}')), 'a/{b,c}');
   assert.throws(() => braces.expand('{1..10000}'), /range limit/);
-  const glob = require('fast-glob');
-  const micromatch = require('micromatch');
+  const { glob, globSync } = require('tinyglobby');
+  // Daytona now uses tinyglobby. The legacy glob stack must stay out of the bundle.
+  for (const name of ['fast-glob', 'micromatch']) {
+    assert.throws(() => require.resolve(name), { code: 'MODULE_NOT_FOUND' });
+  }
   const { Image } = require('@daytona/sdk');
   const directory = mkdtempSync(path.join(os.tmpdir(), 'workcell-glob-security-'));
   try {
     writeFileSync(path.join(directory, 'a.txt'), 'a');
     writeFileSync(path.join(directory, 'b.txt'), 'b');
-    assert.deepEqual(glob.sync('{a,b}.txt', { cwd: directory }).sort(), ['a.txt', 'b.txt']);
+    assert.deepEqual(globSync('{a,b}.txt', { cwd: directory }).sort(), ['a.txt', 'b.txt']);
     assert.deepEqual((await glob('{a,b}.txt', { cwd: directory })).sort(), ['a.txt', 'b.txt']);
     assert.deepEqual(Image.extractCopySources('COPY {a,b}.txt /app', directory).map(row => path.basename(row[0])).sort(), ['a.txt', 'b.txt']);
     const malicious = '{'.repeat(4000) + 'a,b' + '}'.repeat(4000);
-    assert.throws(() => micromatch.braces(malicious), guarded);
-    assert.throws(() => glob.sync(malicious, { cwd: directory }), guarded);
-    await assert.rejects(async () => glob(malicious, { cwd: directory }), guarded);
-    assert.throws(() => Image.extractCopySources(`COPY ${malicious} /app`, directory), guarded);
+    assert.throws(() => braces.expand(malicious), guarded);
+    assert.deepEqual(globSync(malicious, { cwd: directory }), []);
+    assert.deepEqual(await glob(malicious, { cwd: directory }), []);
+    assert.deepEqual(Image.extractCopySources('COPY ' + malicious + ' /app', directory), []);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

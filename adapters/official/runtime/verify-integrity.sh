@@ -25,11 +25,11 @@ verify() {
 }
 
 verify "runtime/adapter.mjs" "37a2f18269f61e4062f30ffe3d364d45f97abfaae16a6c1423e135a276af4779"
-verify "runtime/protocol.mjs" "a3e832898fe2edaf3dbf3620515e85e9c105edcd7b9bb3d94a2444b762fdf293"
+verify "runtime/protocol.mjs" "31c5887eda1d29a1a73e1e248025a8c6ca91caf7a6081356ab309e2ce6e32fe7"
 verify "runtime/providers.mjs" "16ee2fe2c50586468981eebe52e58b085e572991114de944be054f40568787f4"
-verify "package.json" "6fd0475f906ef3f7592f18809a45ff69895d0e78e056bfa93026627232e17d1c"
-verify "npm-shrinkwrap.json" "b1712c389dac75d8f74bec73570bbab4d7c7c0ba8f363e9a847c31dcf162fce0"
+verify "package.json" "d204c260104007d7f2beb7cf0a1b7fdbd5fdc827d0f834621671b20eeb1ccd3a"
+verify "npm-shrinkwrap.json" "9704073640c18e1425c0838ea4a138d9fff2d70f0a7ce4bb55b93ea392132a4c"
 verify "runtime/verify-dependencies.mjs" "f1a0a4281116850cb1a18e8176fa8436ca2ec4d352c52f1126c8d34f449766dc"
-verify "runtime/dependencies.sha256" "12c8aeebce103cc601ad9993d4c0e5ed05ec71a292e3f522f4f5014d82188362"
-verify "runtime/dependencies.files.gz.b64" "3a0917b38ee18d988ec03fea9c59b0232c3e0c68bb0974cdb12040be241e18cb"
+verify "runtime/dependencies.sha256" "70896e67d70207e4bc865074d7a3fa652e05339d055da9cd1859dd54ad3f8575"
+verify "runtime/dependencies.files.gz.b64" "77a4b4becf213704285cfa1f37e8433d12a86255d65d857900575ab0b212fcd7"
 node "$ROOT/runtime/verify-dependencies.mjs" "$ROOT"

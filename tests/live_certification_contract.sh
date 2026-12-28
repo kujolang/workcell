@@ -6,7 +6,7 @@ KUJO="${KUJO:-kujo}"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/workcell-test.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 
-for provider in e2b vercel-sandbox daytona; do
+for provider in e2b vercel-sandbox daytona boat; do
   evidence="$TMP/$provider"
   report="$(WORKCELL_LIVE_EVIDENCE_DIR="$evidence" KUJO="$KUJO" "$ROOT/tests/live_certification.sh" "$provider" --fixture)"
   jq -e --arg provider "$provider" '

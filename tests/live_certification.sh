@@ -10,7 +10,8 @@ case "$PROVIDER" in
   e2b) gate_name=WORKCELL_LIVE_E2B; credential_name=E2B_API_KEY ;;
   vercel-sandbox) gate_name=WORKCELL_LIVE_VERCEL_SANDBOX; credential_name=VERCEL_OIDC_TOKEN ;;
   daytona) gate_name=WORKCELL_LIVE_DAYTONA; credential_name=DAYTONA_API_KEY ;;
-  *) echo "usage: tests/live_certification.sh {e2b|vercel-sandbox|daytona} [--fixture]" >&2; exit 2 ;;
+  boat) gate_name=WORKCELL_LIVE_BOAT; credential_name=BOAT_API_KEY ;;
+  *) echo "usage: tests/live_certification.sh {e2b|vercel-sandbox|daytona|boat} [--fixture]" >&2; exit 2 ;;
 esac
 
 fixture=false
@@ -107,6 +108,17 @@ if [ "$fixture" = true ]; then
   jq -n --arg provider "$PROVIDER" --arg profile "$profile_id" --argjson timeout "$timeout_ms" --argjson logs "$max_log_bytes" --argjson upload "$max_upload_bytes" --argjson download "$max_download_bytes" '{schema:"workcell-host-profiles/v1alpha1",profiles:{($profile):{backend:$provider,credential_ref:"",adapter_options:{($provider):{fixture_mode:true}},policy:{max_cpus:1,max_memory_mb:256,max_pids:64,max_timeout_ms:$timeout,max_output_bytes:$logs,max_workspace_upload_bytes:$upload,max_artifact_download_bytes:$download}}}}' > "$profiles"
 else
   profiles="$WORKCELL_LIVE_PROFILES_FILE"
+  if [ "$PROVIDER" = boat ]; then
+    jq -e --arg profile "$profile_id" '
+      .profiles[$profile].backend == "boat" and
+      .profiles[$profile].adapter_options.boat.type == "small" and
+      (.profiles[$profile].adapter_options.boat.ttl_seconds >= 60 and .profiles[$profile].adapter_options.boat.ttl_seconds <= 600) and
+      .profiles[$profile].adapter_options.boat.no_env == true and
+      .profiles[$profile].adapter_options.boat.snapshots == false and
+      .profiles[$profile].adapter_options.boat.monitoring == true and
+      (.profiles[$profile].adapter_options.boat.state_dir | type == "string" and startswith("/"))
+    ' "$profiles" >/dev/null || { echo "live Boat profile must use the reviewed disposable small-sandbox settings" >&2; exit 3; }
+  fi
 fi
 
 started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"

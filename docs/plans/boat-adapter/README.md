@@ -1,6 +1,6 @@
 # WorkCell + Boat: current integration plan
 
-Reviewed **2026-12-27** against Workcell `4cf50db` (1.3.1), Kujo 1.11.0 at `82c79a67849d8b8c1ddf6998df3a64dea2c7aadc`, Boat's current public documentation and OpenAPI, `@boatdev/sdk@1.17.0`, and the Boat founder's September 30 answers supplied by the user. This supersedes conflicting provider facts in the [September 5 Box research](../box-adapter/README.md) and the September 30 Boat review. [Source hashes](source-index.json) identify the reviewed inputs. No Boat adapter implementation or live certification exists in this repository yet.
+Reviewed **2026-12-27** against Workcell 1.3.1, Kujo 1.11.0 at `82c79a67849d8b8c1ddf6998df3a64dea2c7aadc`, Boat's current public documentation and OpenAPI, `@boatdev/sdk@1.17.0`, and the Boat founder's September 30 answers supplied by the user. This supersedes conflicting provider facts in the [September 5 Box research](../box-adapter/README.md) and the September 30 Boat review. [Source hashes](source-index.json) identify the reviewed inputs. An experimental Boat 0.1.0 adapter and worker now exist and are verified offline; no live certification exists yet.
 
 ## Current position
 
@@ -42,31 +42,31 @@ What exists now:
 
 - provider-neutral external adapter protocol and recovery journals;
 - official E2B, Vercel Sandbox and Daytona adapters with offline conformance;
+- experimental Boat manifest/wrapper, strict disposable profile and bounded direct OpenAPI client;
+- durable create/delete ledger, atomic ownership labels, cursor inventory and permanent-delete polling;
+- integrity-pinned Python worker for safe archive extraction and restricted Docker execution;
+- Boat fixture conformance, transport/profile tests, live harness preflight and operator guide;
 - Boat/Box architecture research and a refreshed local-only implementation prompt;
 - Workcell contracts needed for ownership, cancellation, collection, export, cleanup and evidence.
 
 What does **not** exist now:
 
-- a `boat` manifest or executable wrapper;
-- Boat code in `adapters/official/runtime`;
-- a pinned Boat SDK dependency or direct HTTP client;
-- the in-VM worker;
-- Boat fixtures, protocol tests or credential-gated live tests;
-- Boat operator documentation under `docs/providers`;
 - any live-certified Boat capability or release artifact.
+- live evidence for key scopes, account/plan features, readiness, Docker behavior, cancellation, create recovery, DELETE replay, cost, or zero-orphan cleanup;
+- reusable snapshot/environment selection or provider-neutral remote preservation.
 
 ## Implementation milestones
 
 | Milestone | Deliverable and exit gate |
 | --- | --- |
 | M0: research refresh | **Complete.** Current Workcell/Kujo baselines, Boat OpenAPI/docs, SDK 1.17.0, feature gates and source hashes are recorded. Founder answers remain preserved as direct confirmation. |
-| M1: offline adapter | Add the Boat manifest/wrapper, exact dependency pin or reviewed direct client, strict profile, durable state ledger and deterministic fake transport. Cover atomic labels, pagination, lost create response, expired idempotency, cancelled create, delete replay, scope/plan failures, partial transfer and setup failure. No account required. |
-| M2: disposable execution | Add the digest-verified worker, exact OCI invocation, workspace/image verification, detached command lifecycle, cancellation, bounded logs/artifacts and unconditional deletion. Default to `small`, `noEnv: true`, `snapshots: false`, short TTL and no task secrets. |
+| M1: offline adapter | **Implementation candidate complete; offline conformance passes.** Manifest/wrapper, reviewed direct client, strict profile, durable state ledger, label inventory, bounded transport and fixture coverage are present. Provider-state-machine fault coverage will expand as live observations reveal exact response variants. |
+| M2: disposable execution | **Implementation candidate complete; live verification blocked.** The digest-verified worker enforces the restricted Docker lane, workspace/image verification, detached lifecycle, cancellation, bounded logs/artifacts and permanent deletion. Default is `small`, `noEnv: true`, `snapshots: false`, short TTL and no task secrets. |
 | M3a: baseline live certification | On the trial or $20 plan, use one harmless small sandbox. Certify key scope, create/retry, labels/inventory, worker readiness, Docker controls, cancellation, export, usage and repeated DELETE cleanup. Report provider-level network controls unsupported unless `GET /limits` says otherwise. |
 | M3b: enhanced network certification | Only with the network-controls feature, create with outbound `deny` and inbound `boat-only`, verify `enforced`, test allowed Boat control traffic and denied workload traffic, then clean up. Do not make this a prerequisite for the baseline adapter. |
 | M4: retention extension | Add provider-neutral retain/snapshot semantics, use saved snapshots only with immutable-selection caveats, verify bounded evidence retrieval, retention expiry and later deletion. This is separate from disposable execution. |
 
-The best next step is M1. The current API closes enough of the earlier ownership and cancellation gaps to build the offline adapter without changing the Workcell protocol first. The one provider question still worth sending Boat is whether create can accept an immutable saved-snapshot ID, or whether such a selector now has a committed delivery target.
+The next step is M3a after the dedicated Boat account and scoped key are available. Run preflight first, then one bounded disposable smoke and the create/DELETE recovery cases. Immutable saved-snapshot selection remains a later provider roadmap question and does not block the fresh-sandbox lane.
 
 ## Founder clarification retained
 

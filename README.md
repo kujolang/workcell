@@ -12,7 +12,7 @@ Experimental addition: [local Git effect assurance prototype](docs/effect-assura
 
 Workcell 1.3 is a stable local and CI execution harness for bounded Kujo and agent workflows on Docker or Podman. It creates a disposable Git worktree, validates a declarative execution definition, applies bounded container resources and filesystem access, enforces an explicit network policy, exports only declared artifacts, records a structured receipt and integrity manifest, and performs ownership-scoped cleanup.
 
-The repository also contains an additive alpha provider-neutral contract: `workcell-definition/v2alpha1`, `workcell-backend/v1alpha1`, and `workcell-receipt/v2alpha1`. Docker and Podman implement that contract through the existing stable OCI lifecycle. Digest-pinned external adapters for E2B, Vercel Sandbox, and Daytona are separately installed, strictly capability-negotiated, ownership-recoverable, and receipt-visible. gVisor and Kata are OCI runtime selections, not provider adapters. Offline conformance is not live-provider or security certification. See [backend adapters](docs/backend-adapters.md).
+The repository also contains an additive alpha provider-neutral contract: `workcell-definition/v2alpha1`, `workcell-backend/v1alpha1`, and `workcell-receipt/v2alpha1`. Docker and Podman implement that contract through the existing stable OCI lifecycle. Digest-pinned external adapters for E2B, Vercel Sandbox, and Daytona, plus the experimental Boat adapter, are separately installed, strictly capability-negotiated, ownership-recoverable, and receipt-visible. gVisor and Kata are OCI runtime selections, not provider adapters. Offline conformance is not live-provider or security certification. See [backend adapters](docs/backend-adapters.md).
 
 > The container boundary defines what is physically reachable. Kujo defines what is authorized, observable, verifiable, and exportable.
 
@@ -215,7 +215,7 @@ Use [GitHub issues](https://github.com/kujolang/workcell/issues) for reproducibl
 ## Documentation
 
 - [Architecture](docs/architecture.md)
-- [Backend adapters](docs/backend-adapters.md)
+- [Backend adapters](docs/backend-adapters.md), including the experimental [Boat provider](docs/providers/boat.md)
 - [Backend adapter authoring](docs/adapter-authoring.md)
 - [Live provider certification](docs/live-provider-certification.md)
 - [Remote provider operations](docs/provider-operations.md)

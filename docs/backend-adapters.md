@@ -113,7 +113,7 @@ JSONL events preserve per-stream order only. Receipt v2 says `buffered-protocol`
 
 Portable receipts record separate WorkCell-monotonic durations for resolve, workspace packaging, provisioning, preparation, execution, verification, collection, artifact export/verification, cleanup, and total-before-record. These timings measure the client-observed phase and do not pretend to separate provider queue/cold-start time without provider evidence.
 
-Adapters may classify the provider billing shape, but `amount` stays null and cost status stays `unknown` unless the provider reports usage or money for the exact run with a source and billing window. The official E2B, Vercel, and Daytona adapters currently report only `per-second-compute`, `composite-platform`, and `provisioned-compute` classes respectively; they do not estimate charges.
+Adapters may classify the provider billing shape, but `amount` stays null and cost status stays `unknown` unless the provider reports usage or money for the exact run with a source and billing window. The official E2B, Vercel, Daytona, and experimental Boat adapters report only `per-second-compute`, `composite-platform`, `provisioned-compute`, and `machine-time` classes respectively; they do not estimate charges.
 
 Before provision, Workcell writes `workcell-recovery/v1` with the run ID, nonce, backend identity, profile fingerprint, and idempotency key. It attaches the owned handle before upload. A lost provision response remains `recovery-required`; recovery inventories by the exact ownership tuple and can synthesize a one-use cleanup handle only from matching provider inventory. If a client dies or cleanup fails, use:
 
@@ -143,6 +143,7 @@ Conformance proves the adapter follows the tested machine contract. It does not 
 
 - Docker and Podman: built into core for compatibility and zero-dependency local use.
 - E2B, Vercel Sandbox, Daytona: official external adapters.
+- Boat: experimental official adapter, verified offline only; see the [Boat provider guide](providers/boat.md).
 - Modal and Runloop: candidates for later official adapters after the first live remote gates.
 - Cloudflare Sandbox and Kubernetes Agent Sandbox: operator adapters after their runtime/deployment contracts stabilize.
 - Fly Machines, Nomad, containerd: community/operator integrations only.

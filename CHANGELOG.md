@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Add an experimental Boat 0.1.0 external adapter with a strict disposable
+  profile, durable ownership/idempotency ledger, label-backed inventory,
+  bounded direct OpenAPI transport, integrity-pinned Docker worker, asynchronous
+  deletion polling, offline fixture conformance, and double-gated live preflight.
+  No live Boat behavior or provider promotion is claimed.
+
 ## 1.3.1 - 2026-12-23
 
 - Verify compatibility with the official Kujo 1.11.0 release.

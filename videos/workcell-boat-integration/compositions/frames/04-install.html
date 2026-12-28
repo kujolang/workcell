@@ -1,0 +1,347 @@
+<template>
+  <style>
+    @font-face { font-family: "Funnel Display"; src: url("assets/fonts/funnel-display.woff2") format("woff2"); font-weight: 300 700; }
+    @font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/ibm-plex-mono.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/ibm-plex-mono-bold.woff2") format("woff2"); font-weight: 700; }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      color: #fefefe;
+      background: #0f1634;
+      font-family: "Funnel Display", sans-serif;
+    }
+    .clip { position: absolute; inset: 0; overflow: hidden; }
+    .ground {
+      background:
+        radial-gradient(circle at 78% 34%, rgba(73,94,183,.28), transparent 34%),
+        linear-gradient(180deg, #0f1634 0%, #162358 72%, #0f1634 100%);
+    }
+    .ground::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .12;
+      background-image: radial-gradient(circle, #f1f3f9 0 1.2px, transparent 1.5px);
+      background-size: 8px 8px;
+      mask-image: linear-gradient(to bottom, #000 0 70%, transparent 92%);
+    }
+    .horizon {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 112px;
+      height: 8px;
+      background: #495eb7;
+      box-shadow: 0 -8px 0 rgba(241,243,249,.18), 0 14px 0 rgba(6,6,6,.6);
+    }
+
+    .terminal-wrap { display: grid; place-items: center; }
+    .terminal {
+      position: absolute;
+      left: 134px;
+      top: 92px;
+      width: 1652px;
+      height: 820px;
+      border: 4px solid #f1f3f9;
+      border-radius: 12px;
+      background: #060606;
+      box-shadow: 18px 18px 0 #263fa9;
+      overflow: hidden;
+      transform-origin: 50% 50%;
+    }
+    .term-top {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 28px;
+      border-bottom: 3px solid #495eb7;
+      color: #c2c9e6;
+      font: 700 22px/1 "IBM Plex Mono", monospace;
+      letter-spacing: .08em;
+    }
+    .term-dot { width: 15px; height: 15px; border: 2px solid #929fd3; }
+    .term-title { margin-left: 10px; }
+    .term-badge {
+      margin-left: auto;
+      padding: 10px 15px;
+      border: 2px solid #495eb7;
+      color: #f1f3f9;
+      background: #162358;
+    }
+    .terminal-body {
+      padding: 56px 62px;
+      font: 400 34px/1.55 "IBM Plex Mono", monospace;
+      letter-spacing: -.02em;
+    }
+    .prompt { color: #6b7cc4; font-weight: 700; }
+    .command { color: #fefefe; }
+    .caret {
+      display: inline-block;
+      width: 20px;
+      height: 39px;
+      margin-left: 8px;
+      transform: translateY(8px);
+      background: #f1f3f9;
+    }
+    .line { min-height: 56px; white-space: pre-wrap; }
+    .line + .line { margin-top: 20px; }
+    .run-cont { padding-left: 38px; }
+    .output {
+      margin-top: 34px;
+      padding: 26px 30px;
+      border-left: 7px solid #263fa9;
+      background: #0f1634;
+      color: #c2c9e6;
+      font-size: 27px;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    .verified-word { color: #fefefe; font-weight: 700; }
+
+    .payoff {
+      pointer-events: none;
+    }
+    .hero-slice {
+      position: absolute;
+      inset: -120px -120px -90px 600px;
+      background: url("assets/images/golden-retriever-jetski.webp") center / cover no-repeat;
+      clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
+      transform-origin: 58% 60%;
+      filter: saturate(1.08) contrast(1.03);
+    }
+    .speed-band {
+      position: absolute;
+      left: -240px;
+      top: 395px;
+      width: 1450px;
+      height: 250px;
+      transform: skewX(-18deg);
+      background: #263fa9;
+      border-top: 7px solid #f1f3f9;
+      border-bottom: 7px solid #f1f3f9;
+      box-shadow: 0 24px 0 rgba(6,6,6,.55);
+    }
+    .payoff-title {
+      position: absolute;
+      left: 110px;
+      top: 340px;
+      width: 1090px;
+      font: 700 93px/.94 "IBM Plex Mono", monospace;
+      letter-spacing: -.08em;
+      text-transform: uppercase;
+      text-shadow: 7px 7px 0 #060606;
+    }
+    .receipt-chip {
+      position: absolute;
+      left: 114px;
+      top: 213px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 24px;
+      border: 4px solid #263fa9;
+      background: #fefefe;
+      color: #0f1634;
+      box-shadow: 9px 9px 0 #060606;
+      font: 700 31px/1 "IBM Plex Mono", monospace;
+    }
+    .receipt-check {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      color: #fefefe;
+      background: #263fa9;
+    }
+    .spray-chip {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: #f1f3f9;
+      opacity: 0;
+    }
+
+    .end-card { display: grid; place-items: center; }
+    .end-field {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(73,94,183,.44), transparent 34%),
+        #0f1634;
+    }
+    .end-field::before,
+    .end-field::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: #495eb7;
+      box-shadow: 0 10px 0 #162358;
+    }
+    .end-field::before { top: 92px; }
+    .end-field::after { bottom: 92px; }
+    .lockup {
+      position: relative;
+      z-index: 2;
+      width: 1500px;
+      text-align: center;
+    }
+    .lockup-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 34px;
+      white-space: nowrap;
+      font-size: 128px;
+      line-height: .92;
+      letter-spacing: -.055em;
+    }
+    .boat-mark {
+      width: 124px;
+      height: 116px;
+      object-fit: contain;
+      background: #fefefe;
+      padding: 16px;
+      box-shadow: 10px 10px 0 #060606;
+    }
+    .cross { color: #6b7cc4; font-family: "IBM Plex Mono", monospace; font-size: 100px; font-weight: 700; }
+    .official {
+      margin-top: 52px;
+      display: inline-block;
+      padding: 15px 28px;
+      border: 3px solid #f1f3f9;
+      color: #f1f3f9;
+      font: 700 30px/1 "IBM Plex Mono", monospace;
+      letter-spacing: .18em;
+    }
+    .repo {
+      margin-top: 42px;
+      color: #c2c9e6;
+      font: 400 27px/1 "IBM Plex Mono", monospace;
+      letter-spacing: .04em;
+    }
+    .corner {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      border-color: #f1f3f9;
+      border-style: solid;
+      opacity: .8;
+    }
+    .c1 { left: 84px; top: 122px; border-width: 5px 0 0 5px; }
+    .c2 { right: 84px; top: 122px; border-width: 5px 5px 0 0; }
+    .c3 { left: 84px; bottom: 122px; border-width: 0 0 5px 5px; }
+    .c4 { right: 84px; bottom: 122px; border-width: 0 5px 5px 0; }
+  </style>
+
+  <div id="root" data-composition-id="04-install" data-duration="6" data-width="1920" data-height="1080">
+    <div id="ground" class="clip ground" data-start="0" data-duration="6" data-track-index="0">
+      <div class="horizon"></div>
+    </div>
+
+    <div id="terminal-stage" class="clip terminal-wrap" data-start="0" data-duration="3.8" data-track-index="1">
+      <div id="terminal" class="terminal">
+        <div class="term-top">
+          <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
+          <span class="term-title">WORKCELL / BOAT</span>
+          <span class="term-badge">OFFICIAL ADAPTER</span>
+        </div>
+        <div class="terminal-body">
+          <div class="line"><span class="prompt">$ </span><span id="install-command" class="command"></span><span id="caret-a" class="caret"></span></div>
+          <div class="line"><span class="prompt">$ </span><span id="run-command" class="command"></span><span id="caret-b" class="caret"></span></div>
+          <div class="line run-cont"><span id="manifest-command" class="command"></span></div>
+          <div id="terminal-output" class="output">{ "verdict": "<span class="verified-word">verified</span>", "provider": "boat", "cleanup": "complete" }</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="payoff-stage" class="clip payoff" data-start="3.15" data-duration=".85" data-track-index="2">
+      <div id="speed-band" class="speed-band"></div>
+      <div id="hero-slice" class="hero-slice"></div>
+      <div id="receipt-chip" class="receipt-chip"><span class="receipt-check">✓</span><span>VERIFIED RECEIPT</span></div>
+      <div id="payoff-title" class="payoff-title">INSTALL.<br>SELECT BOAT.<br>RUN.</div>
+      <i class="spray-chip" style="left:1080px;top:790px"></i>
+      <i class="spray-chip" style="left:1134px;top:742px"></i>
+      <i class="spray-chip" style="left:1192px;top:816px"></i>
+      <i class="spray-chip" style="left:1254px;top:704px"></i>
+      <i class="spray-chip" style="left:1314px;top:778px"></i>
+      <i class="spray-chip" style="left:1380px;top:728px"></i>
+      <i class="spray-chip" style="left:1440px;top:842px"></i>
+      <i class="spray-chip" style="left:1512px;top:754px"></i>
+    </div>
+
+    <div id="end-card" class="clip end-card" data-start="4" data-duration="2" data-track-index="3">
+      <div class="end-field"></div>
+      <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+      <div class="lockup">
+        <div class="lockup-row">
+          <span id="workcell-word">WORKCELL</span>
+          <span class="cross">×</span>
+          <img id="end-boat-mark" class="boat-mark" src="assets/logos/boat-mark.svg" alt="Boat">
+          <span id="boat-word">BOAT</span>
+        </div>
+        <div id="official" class="official">OFFICIAL INTEGRATION</div>
+        <div id="repo" class="repo">github.com/kujolang/workcell</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      const install = "npm ci --prefix adapters/official";
+      const run = "workcell run … --profile boat";
+      const manifest = "--manifest …/boat/manifest.json --summary";
+
+      const typeLine = (selector, text, start, duration) => {
+        const node = document.querySelector(selector);
+        const state = { n: 0 };
+        tl.to(state, {
+          n: text.length,
+          duration,
+          ease: "none",
+          onUpdate: () => { node.textContent = text.slice(0, Math.floor(state.n)); }
+        }, start);
+      };
+
+      tl.fromTo("#terminal", { x: -128, opacity: 0 }, { x: 0, opacity: 1, duration: .34, ease: "power4.out" }, 0);
+      typeLine("#install-command", install, .18, 1.12);
+      tl.set("#caret-a", { opacity: 0 }, 1.32);
+      typeLine("#run-command", run, 1.38, .88);
+      typeLine("#manifest-command", manifest, 2.18, .68);
+      tl.set("#caret-b", { opacity: 0 }, 2.88);
+      tl.to("#terminal-output", { y: 0, opacity: 1, duration: .28, ease: "power3.out" }, 2.92);
+
+      tl.to("#terminal", { scale: .12, x: -620, y: -350, opacity: 0, duration: .34, ease: "power4.in" }, 3.22);
+      tl.fromTo("#speed-band", { x: -980 }, { x: 0, duration: .34, ease: "power4.out" }, 3.22);
+      tl.fromTo("#hero-slice", { x: 820, scale: 1.14 }, { x: 0, scale: 1, duration: .48, ease: "power4.out" }, 3.25);
+      tl.fromTo("#receipt-chip", { x: -360, rotation: -5, opacity: 0 }, { x: 0, rotation: 0, opacity: 1, duration: .34, ease: "back.out(1.45)" }, 3.36);
+      tl.fromTo("#payoff-title", { x: -480, opacity: 0 }, { x: 0, opacity: 1, duration: .38, ease: "power4.out" }, 3.52);
+      gsap.utils.toArray(".spray-chip").forEach((chip, index) => {
+        tl.fromTo(chip,
+          { x: 90 + index * 8, y: 60 - index * 5, opacity: 0, rotation: index * 17 },
+          { x: -20 - index * 14, y: -20 - (index % 3) * 24, opacity: 1, rotation: index * 43, duration: .42, ease: "power3.out" },
+          3.38 + index * .018
+        );
+        tl.to(chip, { opacity: 0, duration: .18, ease: "none" }, 3.94 + index * .01);
+      });
+
+      tl.set("#end-card", { opacity: 1 }, 4);
+      tl.fromTo("#end-card .end-field", { scaleX: 0, transformOrigin: "50% 50%" }, { scaleX: 1, duration: .18, ease: "power4.out" }, 4);
+      tl.fromTo("#workcell-word", { x: -150, opacity: 0 }, { x: 0, opacity: 1, duration: .22, ease: "power4.out" }, 4.06);
+      tl.fromTo("#end-boat-mark", { scale: .2, rotation: -14, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: .24, ease: "back.out(1.5)" }, 4.1);
+      tl.fromTo("#boat-word", { x: 150, opacity: 0 }, { x: 0, opacity: 1, duration: .22, ease: "power4.out" }, 4.08);
+      tl.fromTo("#official", { y: 46, opacity: 0 }, { y: 0, opacity: 1, duration: .22, ease: "power3.out" }, 4.18);
+      tl.fromTo("#repo", { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: .22, ease: "power3.out" }, 4.28);
+      tl.fromTo(".corner", { opacity: 0 }, { opacity: .8, duration: .14, stagger: .03, ease: "none" }, 4.12);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["04-install"] = tl;
+    })();
+  </script>
+</template>

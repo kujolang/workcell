@@ -1,0 +1,14 @@
+{
+  "name": "workcell-boat-integration",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.79 preview",
+    "check": "npx --yes hyperframes@0.10.79 check",
+    "render": "npx --yes hyperframes@0.10.79 render",
+    "share": "npx --yes hyperframes@0.10.79 share"
+  },
+  "dependencies": {
+    "gsap": "3.14.2"
+  }
+}

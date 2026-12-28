@@ -1,0 +1,116 @@
+<template>
+  <section id="root" data-composition-id="02-contract" data-width="1920" data-height="1080" data-duration="6.6">
+    <style>
+      @font-face { font-family: "Funnel Display"; src: url("assets/fonts/funnel-display.woff2") format("woff2"); font-weight: 300 700; }
+      @font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/ibm-plex-mono.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/ibm-plex-mono-bold.woff2") format("woff2"); font-weight: 700; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: #fefefe; font-family: "Funnel Display", sans-serif; }
+      #root * { box-sizing: border-box; }
+      #root .clip { position: absolute; }
+      .ground { inset: 0; background: #0f1634; }
+      .ground::before { content: ""; position: absolute; inset: 0; opacity: .18; background-image: radial-gradient(circle at 2px 2px, #929fd3 1.4px, transparent 1.5px); background-size: 22px 22px; mask-image: linear-gradient(to bottom, #000 0%, transparent 72%); }
+      .ground::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 74% 58%, rgba(73,94,183,.34), transparent 31%), linear-gradient(to bottom, transparent 61%, rgba(38,63,169,.52) 61%, #0f1634 100%); }
+      .horizon { left: 0; right: 0; top: 668px; height: 7px; background: #929fd3; box-shadow: 0 9px 0 rgba(73,94,183,.7), 0 19px 0 rgba(38,63,169,.42); z-index: 2; }
+      .headline { left: 112px; top: 76px; width: 1696px; height: 154px; z-index: 20; font: 700 96px/1 "IBM Plex Mono", monospace; letter-spacing: -6px; text-transform: uppercase; white-space: nowrap; text-shadow: 0 9px 0 #263fa9, 0 17px 0 #060606; }
+      .headline .accent { color: #f1f3f9; }
+      .top-rule { left: 112px; top: 250px; width: 1696px; height: 3px; background: #495eb7; z-index: 19; }
+      .course-world { left: 0; top: 0; width: 2100px; height: 1080px; z-index: 5; }
+      .course-path { position: absolute; left: 112px; top: 510px; width: 1700px; height: 330px; overflow: visible; }
+      .course-path path.main { fill: none; stroke: #f1f3f9; stroke-width: 18; stroke-linecap: square; stroke-linejoin: round; }
+      .course-path path.blue { fill: none; stroke: #263fa9; stroke-width: 48; stroke-linecap: square; stroke-linejoin: round; opacity: .72; }
+      .course-path path.dash { fill: none; stroke: #929fd3; stroke-width: 4; stroke-dasharray: 14 18; }
+      .workload { left: 155px; top: 555px; width: 290px; height: 126px; border: 6px solid #fefefe; background: #f1f3f9; color: #0f1634; box-shadow: 14px 14px 0 #060606; z-index: 14; display: flex; align-items: center; gap: 22px; padding: 0 28px; }
+      .workload .disc { width: 68px; height: 68px; border: 5px solid #263fa9; border-radius: 50%; display: grid; place-items: center; font: 700 28px/1 "IBM Plex Mono"; }
+      .workload .copy { font: 700 23px/1.18 "IBM Plex Mono"; letter-spacing: -.8px; }
+      .workcell-gate { left: 698px; top: 390px; width: 430px; height: 390px; z-index: 9; }
+      .gate-post { position: absolute; bottom: 0; width: 30px; height: 318px; background: #f1f3f9; box-shadow: 9px 0 0 #060606; transform-origin: bottom; }
+      .gate-post.right { right: 0; }
+      .gate-top { position: absolute; left: 0; top: 0; width: 430px; height: 112px; border: 5px solid #f1f3f9; background: #263fa9; box-shadow: 10px 10px 0 #060606; display: grid; place-items: center; font: 700 49px/1 "IBM Plex Mono"; letter-spacing: -3px; }
+      .stamp { width: 224px; height: 58px; border: 4px solid #f1f3f9; background: #0f1634; color: #fefefe; box-shadow: 8px 8px 0 #060606; display: grid; place-items: center; font: 700 22px/1 "IBM Plex Mono"; letter-spacing: 2px; z-index: 18; }
+      .stamp.policy { left: 775px; top: 500px; }
+      .stamp.limits { left: 790px; top: 571px; }
+      .stamp.artifacts { left: 766px; top: 642px; width: 272px; }
+      .provider { left: 1412px; top: 390px; width: 320px; height: 320px; z-index: 12; display: grid; place-items: center; }
+      .provider-core { width: 226px; height: 226px; border: 7px solid #f1f3f9; background: #fefefe; box-shadow: 14px 14px 0 #060606; display: grid; place-items: center; }
+      .provider-core img { width: 145px; height: 145px; object-fit: contain; }
+      .provider-label { position: absolute; top: 252px; padding: 8px 12px; background: #0f1634; font: 700 26px/1 "IBM Plex Mono"; letter-spacing: 4px; color: #f1f3f9; }
+      .bracket { position: absolute; width: 58px; height: 58px; border-color: #fefefe; border-style: solid; }
+      .bracket.tl { left: 18px; top: 18px; border-width: 7px 0 0 7px; }
+      .bracket.tr { right: 18px; top: 18px; border-width: 7px 7px 0 0; }
+      .bracket.bl { left: 18px; bottom: 62px; border-width: 0 0 7px 7px; }
+      .bracket.br { right: 18px; bottom: 62px; border-width: 0 7px 7px 0; }
+      .burst { position: absolute; left: calc(50% - 210px); top: calc(50% - 210px); width: 420px; height: 420px; opacity: .9; background: repeating-conic-gradient(from 0deg, #929fd3 0deg 2deg, transparent 2deg 13deg); mask-image: radial-gradient(circle, transparent 0 38%, #000 39% 42%, transparent 43% 100%); }
+      .tagline { left: 112px; top: 852px; width: 1696px; height: 124px; border-top: 4px solid #929fd3; border-bottom: 4px solid #929fd3; background: rgba(15,22,52,.92); z-index: 24; display: flex; align-items: center; justify-content: space-between; padding: 0 38px; font: 700 56px/1 "IBM Plex Mono"; letter-spacing: -3px; text-transform: uppercase; box-shadow: inset 0 7px 0 rgba(38,63,169,.42); }
+      .tagline .same { color: #f1f3f9; }
+      .hud { left: 112px; top: 1008px; width: 1696px; height: 28px; z-index: 25; display: flex; align-items: center; justify-content: space-between; font: 700 16px/1 "IBM Plex Mono"; letter-spacing: 3px; color: #929fd3; }
+      .pixel-chevrons { color: #f1f3f9; letter-spacing: -6px; }
+    </style>
+
+    <div id="contract-ground" class="clip ground" data-start="0" data-duration="6.6" data-track-index="1"></div>
+    <div id="contract-horizon" class="clip horizon" data-start="0" data-duration="6.6" data-track-index="2"></div>
+    <div id="headline" class="clip headline" data-start="0" data-duration="6.6" data-track-index="3"><span class="accent">ONE</span> WORKLOAD CONTRACT</div>
+    <div id="top-rule" class="clip top-rule" data-start="0" data-duration="6.6" data-track-index="11"></div>
+
+    <div id="course-world" class="clip course-world" data-start="0" data-duration="6.6" data-track-index="4">
+      <svg class="course-path" viewBox="0 0 1700 330" aria-hidden="true">
+        <path class="blue" d="M35 175 C330 70 520 270 790 160 S1230 85 1650 170" />
+        <path class="main" d="M35 175 C330 70 520 270 790 160 S1230 85 1650 170" />
+        <path class="dash" d="M35 175 C330 70 520 270 790 160 S1230 85 1650 170" />
+      </svg>
+
+      <div id="workload" class="clip workload" data-start="0.35" data-duration="5.35" data-track-index="5">
+        <div class="disc">{ }</div><div class="copy">WORKLOAD<br>v2</div>
+      </div>
+
+      <div id="workcell-gate" class="clip workcell-gate" data-start="1.55" data-duration="5.05" data-track-index="6">
+        <div class="gate-post left"></div><div class="gate-post right"></div><div class="gate-top">WORKCELL</div>
+      </div>
+      <div id="stamp-policy" class="clip stamp policy" data-start="2" data-duration="4.6" data-track-index="7">POLICY</div>
+      <div id="stamp-limits" class="clip stamp limits" data-start="2.45" data-duration="4.15" data-track-index="12">LIMITS</div>
+      <div id="stamp-artifacts" class="clip stamp artifacts" data-start="2.9" data-duration="3.7" data-track-index="13">ARTIFACTS</div>
+
+      <div id="provider" class="clip provider" data-start="3.65" data-duration="2.95" data-track-index="8">
+        <div id="provider-burst" class="burst"></div>
+        <div class="provider-core"><img src="assets/logos/boat-mark.svg" alt="Boat"></div>
+        <div class="provider-label">BOAT SELECTED</div>
+        <i class="bracket tl"></i><i class="bracket tr"></i><i class="bracket bl"></i><i class="bracket br"></i>
+      </div>
+    </div>
+
+    <div id="tagline" class="clip tagline" data-start="3.82" data-duration="2.78" data-track-index="9"><span>ANY SANDBOX.</span><span class="same">SAME RULES.</span></div>
+    <div id="contract-hud" class="clip hud" data-start="0" data-duration="6.6" data-track-index="10"><span class="pixel-chevrons">▶▶▶</span><span>WORKCELL / PORTABLE CONTRACT / BOAT</span><span class="pixel-chevrons">◀◀◀</span></div>
+
+    <script>
+      (() => {
+        window.__timelines = window.__timelines || {};
+        const tl = gsap.timeline({ paused: true });
+
+        tl.fromTo("#headline", { x: 1500, skewX: -8, opacity: 0 }, { x: 0, skewX: 0, opacity: 1, duration: .5, ease: "power4.out" }, 0.08);
+        tl.fromTo("#top-rule", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: .62, ease: "power3.out" }, .18);
+
+        tl.fromTo("#workload", { x: -420, y: 40, rotation: -5, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: .62, ease: "power4.out" }, .35);
+        tl.to("#workload", { x: 615, y: 28, duration: 1.45, ease: "power2.inOut" }, 1.18);
+        tl.to("#course-world", { x: -48, duration: 1.7, ease: "power2.inOut" }, 1.25);
+
+        tl.fromTo("#workcell-gate .gate-post", { scaleY: 0 }, { scaleY: 1, duration: .38, stagger: .06, ease: "power4.out" }, 1.55);
+        tl.fromTo("#workcell-gate .gate-top", { y: -85, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: "power4.out" }, 1.7);
+
+        ["#stamp-policy", "#stamp-limits", "#stamp-artifacts"].forEach((id, i) => {
+          tl.fromTo(id, { scale: 1.55, rotation: i % 2 ? 4 : -4, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: .24, ease: "back.out(1.7)" }, 2 + i * .45);
+        });
+
+        tl.to("#workload", { x: 1280, y: -2, duration: 1.28, ease: "power2.inOut" }, 3.05);
+        tl.to("#course-world", { x: -94, duration: 1.1, ease: "power2.inOut" }, 3.1);
+
+        tl.fromTo("#provider", { scale: .58, opacity: 0 }, { scale: 1, opacity: 1, duration: .38, ease: "back.out(1.9)" }, 3.65);
+        tl.fromTo("#provider-burst", { scale: .15, rotation: -30, opacity: 0 }, { scale: 1, rotation: 12, opacity: .9, duration: .5, ease: "power4.out" }, 3.72);
+        tl.fromTo("#provider .bracket", { scale: 1.8, opacity: 0 }, { scale: 1, opacity: 1, duration: .25, stagger: .035, ease: "power4.out" }, 3.84);
+        tl.fromTo("#tagline", { y: 150, opacity: 0 }, { y: 0, opacity: 1, duration: .38, ease: "power4.out" }, 3.82);
+        tl.to("#workload", { x: 1760, duration: .85, ease: "power3.in" }, 4.65);
+        tl.to("#provider-burst", { opacity: .28, duration: .5, ease: "power2.out" }, 4.35);
+
+        window.__timelines["02-contract"] = tl;
+      })();
+    </script>
+  </section>
+</template>

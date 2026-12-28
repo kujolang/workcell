@@ -119,5 +119,108 @@
         "Atomic immutable snapshot and environment selection is not yet supported and is on the roadmap."
       ]
     }
+  },
+  "current_review": {
+    "retrieved_at": "2026-12-27",
+    "workcell_baseline": "4cf50db54171d493f4ad4409c3f40f44558967c6",
+    "workcell_version": "1.3.1",
+    "kujo_version": "1.11.0",
+    "kujo_commit": "82c79a67849d8b8c1ddf6998df3a64dea2c7aadc",
+    "sources": [
+      {
+        "url": "https://docs.boat.dev/llms.txt",
+        "sha256": "f996424bb3bee66ac86645f92f479ad61a320f27381bc4bf0adf9a4bb06b95e8",
+        "bytes": 52896
+      },
+      {
+        "url": "https://docs.boat.dev/api/v1.md",
+        "sha256": "9acdcb10c029b55f4740455891499bb42a1631aec4f58b2c8d45932489a4a474",
+        "bytes": 44699
+      },
+      {
+        "url": "https://docs.boat.dev/openapi/boat-v1.yaml",
+        "sha256": "797e4f533d0437664ae22409c928c612454c8c538bf62fff76f12e8e01bc9578",
+        "bytes": 515876
+      },
+      {
+        "url": "https://docs.boat.dev/api-keys.md",
+        "sha256": "fd2be25f911151e23566ad980d60341cede49748012346a767f6b5e07710704d",
+        "bytes": 4152
+      },
+      {
+        "url": "https://docs.boat.dev/api-keys/scopes.md",
+        "sha256": "f16c1dd7a231d27f07cffb4380e7dc8dbfbcf372016ef53d14069f996e7f06f4",
+        "bytes": 5280
+      },
+      {
+        "url": "https://docs.boat.dev/network-policy.md",
+        "sha256": "8631bbd544774c3af0d28ac57a05af7e80fa00294c16cac16ba37d4a158254de",
+        "bytes": 4761
+      },
+      {
+        "url": "https://docs.boat.dev/network-policy/untrusted-code.md",
+        "sha256": "70bb5743bd583ee4a7f35a9c828efc0292aa326418c92b19b0ddf39e6f801ebf",
+        "bytes": 3734
+      },
+      {
+        "url": "https://docs.boat.dev/data-retention.md",
+        "sha256": "c0bd9454ad2f511367dcfa9141c4605f6af150dd218e08ee76cea3d6f3d3f770",
+        "bytes": 7875
+      },
+      {
+        "url": "https://docs.boat.dev/data-retention/delete.md",
+        "sha256": "0be15e1e618c8c1665160797096d8d0b9d473287ec456980f76ac44cd1dff415",
+        "bytes": 9540
+      },
+      {
+        "url": "https://docs.boat.dev/snapshots.md",
+        "sha256": "21ff09ba8a60076c108b755765f02ca01f5932a35beaca4a3010650026b174bf",
+        "bytes": 7378
+      },
+      {
+        "url": "https://docs.boat.dev/snapshots/templates.md",
+        "sha256": "e976b391aadfeb2f57aed8d9340ac4d3687339963af30af4b4f3a5bb5732dfd6",
+        "bytes": 18216
+      },
+      {
+        "url": "https://docs.boat.dev/machines.md",
+        "sha256": "696cebbdda1536d0a4b02e57580d66f4011011880610300a837f8c7da9c8e11a",
+        "bytes": 5360
+      },
+      {
+        "url": "https://docs.boat.dev/pricing.md",
+        "sha256": "703ba7470b2deed661f9ea4485894f454fd25c47d29345a3c7f63e11ad724d74",
+        "bytes": 19723
+      },
+      {
+        "url": "https://docs.boat.dev/free-trial.md",
+        "sha256": "02055a10b822569805245f2080497aa3e7ae1cfda00cb64dd85385d28ab7fbc4",
+        "bytes": 5240
+      },
+      {
+        "url": "https://docs.boat.dev/sdks/typescript.md",
+        "sha256": "b194669bbf66527653701a5b07edf31df0777c6db553f0fe0458395930e61e7c",
+        "bytes": 32914
+      },
+      {
+        "url": "https://docs.boat.dev/security.md",
+        "sha256": "1f592c7d7d1b23f3f85cb5b7c563b7322500ddd53e2b16b40dc8b42fc39f23ce",
+        "bytes": 7579
+      }
+    ],
+    "packages": {
+      "npm": "1.17.0",
+      "npm_integrity": "sha512-vrgflbAuz0OmtzGpMlt9gurch2jw9GfwngIO+9jRBSBgwyWOCaOYoIYhUvw5t0Qzx0z+YRFY3Hftd8H+iEUKFA==",
+      "python": "1.17.0"
+    },
+    "observed_changes": [
+      "Create and fork support atomic labels and exact label-filtered inventory.",
+      "Detached commands support offset polling, streaming and exact process stop.",
+      "Create accepts plan-gated network policy and snapshots:false.",
+      "Create and SDK expose xlarge.",
+      "Automatic stopped-sandbox data is guaranteed for at least 14 days; saved snapshots are plan-gated.",
+      "Create still selects a saved snapshot by mutable name or share code, not immutable snapshot id.",
+      "Public delete documentation still does not state same-target replay returns the same operation."
+    ]
   }
 }

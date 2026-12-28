@@ -1,74 +1,83 @@
 # WorkCell + Boat: current integration plan
 
-Reviewed **2026-09-30**, against WorkCell `e645d80` (1.2.0), Kujo 1.6.0 at `44af277848173664f72ca85f2a1b3b98d634ecdd`, current public Boat documentation, and the Boat founder's direct answers supplied by the user. This is the current decision record. It supersedes conflicting names, provider facts, milestones, and preservation claims in the [September 5 Box research](../box-adapter/README.md); that report remains the detailed historical design. No adapter implementation or live certification is claimed. [Source hashes](source-index.json) identify the September 26 public inputs; implementation must refresh them before pinning dependencies. The current npm SDK was `@boatdev/sdk@1.4.0` on September 30.
+Reviewed **2026-12-27** against Workcell `4cf50db` (1.3.1), Kujo 1.11.0 at `82c79a67849d8b8c1ddf6998df3a64dea2c7aadc`, Boat's current public documentation and OpenAPI, `@boatdev/sdk@1.17.0`, and the Boat founder's September 30 answers supplied by the user. This supersedes conflicting provider facts in the [September 5 Box research](../box-adapter/README.md) and the September 30 Boat review. [Source hashes](source-index.json) identify the reviewed inputs. No Boat adapter implementation or live certification exists in this repository yet.
 
-## Recommendation and scope
+## Current position
 
-Proceed with an **offline experimental external adapter**, followed by provider clarification and explicitly authorized live certification. Keep WorkCell on the controller host, with a pinned minimal worker supervising a constrained OCI workload inside each Boat VM. Keep the controller credential off the VM. Boat supplies compute and transport; WorkCell owns workload policy, evidence, verification, recovery, and cleanup. Paperclip and additional orchestration systems remain out of scope.
+Proceed with an **offline experimental external adapter** in `adapters/official`, followed by credential-gated live certification. Keep Workcell on the trusted controller host. Use one run-owned Boat VM and a pinned, digest-verified worker that supervises the requested OCI workload. Boat provides the VM, control plane, files, command transport and optional network policy. Workcell owns the exact workload contract, policy resolution, image and workspace identities, bounded evidence, verification, recovery and cleanup.
 
-The VM's shell and sudo access do not satisfy WorkCell's exact argv, OCI image, CPU/memory/PID, read-only root, and network controls. The worker must enforce those controls through Docker and report observations honestly. A Boat snapshot can accelerate worker/toolchain preparation, but cannot substitute for the workload image digest. Use disposable runs first; retained remote snapshots are a later, separate lifecycle milestone.
+The worker remains necessary. Boat commands still accept a shell command string rather than structured argv, environment and stdin. The worker must validate a closed request, invoke Docker without caller-controlled shell interpolation, enforce the negotiated OCI controls and persist terminal state. A Boat saved snapshot may accelerate toolchain preparation later, but it cannot substitute for the workload image digest.
 
-## What changed
+## What changed since September
 
 | Area | Current evidence | Integration consequence |
 | --- | --- | --- |
-| Identity and API | Boat by ASCII; API base `https://boat.dev/api/v1`, resources `/sandboxes`; docs at `docs.boat.dev`. | Use Boat naming in new provider IDs, profiles and documentation. Do not assume every old URL/header/package was mechanically renamed. |
-| SDKs | Published npm `@boatdev/sdk@1.4.0` on September 30, class `BoatApi`; Python uses package `boat-sdk`, module `boat_sdk`. | Pin the current package and integrity at implementation time; review its serializers against OpenAPI. Existing Box package pins are historical. |
-| Credentials | Scoped, expiring keys with action and sandbox/environment restrictions; old keys remain account-wide until reissued. Scoped creation can be temporarily disabled. | Use a host-only `BOAT_API_KEY` with explicit actions and short expiry. Test create, inventory and cleanup visibility with the actual scope. A `ci` preset is not proof that every required cleanup route is granted. |
-| WorkCell preservation | `c11e114` added preservation outcomes; `ecdddbe`/`e57ea19` added execution/re-execution evidence; `0baac3d` added expired local-workspace cleanup. | Reuse these contracts. The old assertion that remote `keep_failed` is simply ignored is obsolete. Remote cleanup still destroys the resource and filesystem preservation reports unsupported; Boat snapshot retention is not implemented. |
-| Snapshot inspection | Cursor-paginated history, tree browsing, direct file/folder download from a stopped snapshot, and chunk download/reassembly. | Useful later for bounded forensic export without restarting a VM. Validate paths, byte limits, hashes and complete history; a truncated/unavailable tree is not complete evidence. |
-| Stop failures and billing | Snapshot documentation says a refused stop leaves the VM running but pauses billing from the first refused attempt, until use resumes. | Replace the old blanket assumption that a failed snapshot necessarily keeps accruing compute charges. This is a documented provider behavior, not a tested hard budget guarantee. |
-| Billing visibility | Per-sandbox usage and explicit organization wallet selection; member caps exist in the dashboard. | Record provider-reported cost separately from local estimates. Set the wallet explicitly; organization billing does not make inventory shared. |
+| Workcell baseline | 1.3.1 on Kujo 1.11.0. Recent hardening binds local execution to the prepared image, enforces complete byte counts and artifact writes, bounds archive expansion, redacts adapter errors before byte limits and uses host-owned Git metadata. | Rebase the implementation prompt and tests on 1.3.1. Boat results must satisfy the tighter protocol, log and archive checks. The alpha portable contract IDs remain unchanged. |
+| Boat SDK | npm and Python are 1.17.0; npm integrity is `sha512-vrgflbAuz0OmtzGpMlt9gurch2jw9GfwngIO+9jRBSBgwyWOCaOYoIYhUvw5t0Qzx0z+YRFY3Hftd8H+iEUKFA==`. | The old 1.4.0 pin is obsolete. Review the generated client and OpenAPI diff, then pin 1.17.0 exactly if used. |
+| Ownership | Create and fork accept up to 20 labels; list supports repeated exact `label=key=value` filters and returns labels. | Put the Workcell run ID and nonce in the create request atomically. Existing intent-only recovery can inventory an unknown create by both labels, so a new mutating recovery operation may not be needed. Pagination and organization scope still require tests. |
+| Create recovery | The 24-hour same-account/key/body idempotency contract remains public. | Persist the canonical request and key before create; retry only the identical request. Labels provide cleanup discovery after the retry window or a controller crash. |
+| Command lifecycle | Detached commands now have byte-offset polling, reconnectable streaming and `DELETE /sandboxes/{id}/commands/{processId}`; Boat sends TERM, then KILL after five seconds. Command submission is never retried automatically and a direct 502 may mean it ran. | Use a detached fixed worker entrypoint, persist its process ID, and implement exact cancellation. Keep the worker's terminal record because ambiguous submission still cannot be blindly replayed. |
+| Network policy | Create/fork now accept outbound `open`/`deny`/allowlist and inbound `open`/`boat-only`; the API reports enforcement status. | Provider-level isolation is available, closing the old API gap. A new account needs the $500 plan and an `evals` or custom key with `network.write`. The $20 certification lane must report provider network controls unsupported and rely only on the inner OCI boundary. |
+| Disposable storage | Create accepts `snapshots: false`; stopping then erases the disk and resume/fork are unavailable. Monitoring can also be disabled, but doing so removes command history, processes and metrics. | Use `snapshots: false` for the first disposable, no-secret certification. Keep monitoring on initially because Workcell needs command status and logs. Permanently delete after collection. |
+| Machine types | Current create schema and SDK expose `small`, `default`, `large` and `xlarge`. | The earlier OpenAPI/SDK mismatch is closed. Initial certification still uses `small`; profile validation may expose other sizes only with plan-aware capability evidence. |
+| Retention | Automatic stopped-sandbox data is guaranteed for at least 14 days, not forever. Saved snapshots have no scheduled expiry but require a $100+ plan for new accounts and may incur overage. | Do not describe stopped sandboxes as permanent preservation. Snapshot-backed Workcell preservation remains a separate lifecycle milestone. |
+| Pricing and trial | A new account gets a seven-day, card-required trial: 25 aggregate hours, two concurrent sandboxes, two-hour maximum TTL, and no new saved snapshots. Feature gates now start at $100 for saved snapshots/large, $250 for xlarge/webhooks, and $500 for network controls/ZDR/customer-held keys. | The trial or $20 plan is enough for the disposable small-sandbox smoke, but not provider-level network-deny certification on a new account. Query `GET /limits?include=features` during preflight. |
 
-Sources: [API](https://docs.boat.dev/api/v1), [OpenAPI](https://docs.boat.dev/openapi/boat-v1.yaml), [keys](https://docs.boat.dev/api-keys), [TypeScript](https://docs.boat.dev/sdks/typescript), [Python](https://docs.boat.dev/sdks/python), [snapshots](https://docs.boat.dev/snapshots), [billing](https://docs.boat.dev/billing), [WorkCell lifecycle](../../runtime-lifecycle.md), [remote coordinator](../../../src/execution/portable_coordinator.kujo).
+Sources: [API](https://docs.boat.dev/api/v1), [OpenAPI](https://docs.boat.dev/openapi/boat-v1.yaml), [SDK](https://docs.boat.dev/sdks/typescript), [key scopes](https://docs.boat.dev/api-keys/scopes), [network policy](https://docs.boat.dev/network-policy), [snapshots](https://docs.boat.dev/snapshots), [retention](https://docs.boat.dev/data-retention), [pricing](https://docs.boat.dev/pricing), [trial](https://docs.boat.dev/free-trial).
 
-## Remaining limitations and build gates
+## Provider guarantees and remaining limitations
 
-1. **Create/fork recovery is supported inside a defined window.** Public docs state that retrying the exact account, `Idempotency-Key`, and request body returns the same sandbox; keys are retained for 24 hours. The founder confirmed this is the intended lost-response recovery path. Persist the exact key and canonical request before calling Boat, retry only the identical body, handle `idempotency_in_progress`, and fail closed after the 24-hour window. WorkCell recovery currently inventories an intent without replaying provision, so the implementation must add the smallest provider-neutral recovery path or prove that bounded in-call retries cover its stated crash model. Do not turn `inventory` into a mutating create call.
-2. **Delete recovery is supported, pending live certification.** The founder confirmed that repeating `DELETE` for the same sandbox ID returns the same deletion operation. Persist the sandbox ID and any returned operation ID, re-send the exact target-bound request after a lost response, then poll to `completed`. The public OpenAPI retrieved on September 30 documents asynchronous deletion and operation polling but does not yet state this replay behavior, so test it live before promotion. Preserve the exact confirmation header (`X-Ascii-Confirm-Delete`) despite the rebrand. A bare 404 or empty list still is not cleanup proof without a successful replay or terminal operation record.
-3. **Immutable launch selection remains the provider gap.** The founder confirmed this is not supported yet and is on Boat's roadmap. Create takes an environment name and named snapshot `from`; it does not atomically select an immutable snapshot ID plus environment version. GET can report the observed environment version, which improves evidence but cannot prevent a concurrent alias replacement. Keep reusable-template mode experimental, record the observed identities, and use fresh `noEnv` sandboxes for initial certification.
-4. **Shell transport still requires a worker.** Command requests take a string, cwd and timeout (1–600 seconds), optionally detached. There is no structured argv/env/stdin request contract or documented command-specific cancellation endpoint. Agent interrupt/prompt status are for integrated agent work, not proof of arbitrary workload cancellation. Treat ambiguous submission failures as possibly executed; never blindly retry user work.
-5. **Network claims remain bounded.** No create-time network deny/allowlist/metadata-access policy appears in the reviewed schema. `noEnv: true` limits credential inheritance, not networking. Enforce supported workload controls inside the OCI boundary; leave unsupported provider-level egress claims unsupported.
-6. **Remote retention still needs real lifecycle integration.** Current portable coordinator destroys resources before recording preservation. Reuse `kujo.preservation-outcome/v1`, `kujo.execution-result/v1` and `kujo.reexecution-descriptor/v1`; add provider-neutral retain/snapshot behavior only where missing. Do not make `destroy` silently mean archive. Re-execution is a new attempt, not deterministic replay. `clean --preservation` handles expired local workspaces, not Boat snapshots.
-7. **Secrets and spending require explicit policy.** Automatic snapshots can retain task secrets. Start with no-secret disposable certification; never put the host key or credentials into templates. Balance exhaustion has a documented 24-hour grace period with outstanding usage payable later. Dashboard member caps and TTL are useful controls, but not a per-run dollar ceiling. Budget enforcement and erasure guarantees need provider confirmation and failure tests.
+1. **Unknown-create ownership is now representable.** Send immutable Workcell run-ID and nonce labels in the same create request and inventory by both labels. Inventory must traverse every page, remain in the same account/organization scope and reject missing, duplicate or mismatched ownership. A cancelled create is reported once and may then disappear; an empty complete inventory therefore means there is no remaining owned resource, not that execution succeeded.
+2. **Create/fork retry remains bounded.** Retry the exact account, `Idempotency-Key` and canonical body. Handle `idempotency_in_progress`, reject `idempotency_key_reused`, and never change the body under the same key. The adapter should do bounded in-call retry; Workcell recovery remains cleanup-oriented rather than a hidden resume of execution.
+3. **Delete replay still needs live certification.** The founder confirmed that repeating DELETE for the same sandbox ID returns the same deletion operation. Current public deletion docs still describe acceptance and polling but do not state that replay guarantee. Persist the sandbox and operation IDs, preserve `X-Ascii-Confirm-Delete`, replay only the exact target and poll to `completed`. A 404 or empty sandbox list alone is not proof that stored data was erased.
+4. **Immutable launch selection remains the provider gap.** Saved snapshots expose an immutable `snapshotId`, but create still accepts the mutable saved-snapshot name or a share code, not the immutable ID. Post-create origin evidence does not close the selection race. Keep reusable-template mode experimental and use fresh `noEnv` sandboxes in the first certification.
+5. **Structured workload invocation remains a Workcell responsibility.** Boat's command API is a shell-string transport. Invoke only a fixed worker command. Exact argv, environment, working directory, image digest, resource limits, read-only root, PID limits and artifact policy belong inside the worker/OCI boundary.
+6. **Provider network controls are plan-dependent.** When available, request the exact policy at create and wait for `enforced`. Otherwise advertise only the Docker control actually observed. `noEnv` removes inherited credentials; it does not deny networking.
+7. **Remote preservation remains unimplemented.** The portable coordinator still performs normal destruction before recording preservation. Do not make `destroy` mean stop or archive. A later provider-neutral retention change must record the snapshot identity, retention deadline, cleanup owner, reconstruction limits and eventual deletion proof.
+8. **No account means no live claim.** Fixtures can validate request construction, state machines, error handling and protocol behavior. Only the real account can establish key scopes, plan features, VM behavior, Docker controls, cancellation, cost, deletion replay and complete cleanup.
 
-These are limits of the reviewed public contract plus the founder clarification supplied on September 30. The immutable selector is the only item the founder identified as roadmap work. Sources: [API](https://docs.boat.dev/api/v1#idempotent-sandbox-creation), [OpenAPI](https://docs.boat.dev/openapi/boat-v1.yaml), [retention](https://docs.boat.dev/data-retention), [environments](https://docs.boat.dev/environments), [billing](https://docs.boat.dev/billing).
+## Current repository state
 
-## Pricing and capacity refresh
+What exists now:
 
-Published hourly prices remain small $0.018, default $0.036, large $0.072 and xlarge $0.200. Current usable data space is 12/50/125/251 GB respectively. This is user-data capacity, not total OS disk. Current plan limits replace the September table:
+- provider-neutral external adapter protocol and recovery journals;
+- official E2B, Vercel Sandbox and Daytona adapters with offline conformance;
+- Boat/Box architecture research and a refreshed local-only implementation prompt;
+- Workcell contracts needed for ownership, cancellation, collection, export, cleanup and evidence.
 
-| Monthly plan | Concurrent sandboxes | Starts/minute / hour / day |
-| --- | --- | --- |
-| $20 | 100 | 12 / 60 / 200 |
-| $100 | 300 | 30 / 210 / 840 |
-| $500 | 1,000 | 65 / 420 / 1,680 |
-| $2,000 | 2,000 | 90 / 600 / 2,400 |
+What does **not** exist now:
 
-Plan dollars convert into machine time; organization quotas multiply by seats. Pricing documents xlarge as requiring a $100+ plan and operator allocation, while both the current create OpenAPI enum and published TypeScript create enum list only small/default/large. Exclude xlarge from the initial supported adapter profile until the supported API contract is clarified. Query live limits during authorized preflight; static prices are not quota reservations. [Pricing](https://docs.boat.dev/pricing), [machines](https://docs.boat.dev/machines).
+- a `boat` manifest or executable wrapper;
+- Boat code in `adapters/official/runtime`;
+- a pinned Boat SDK dependency or direct HTTP client;
+- the in-VM worker;
+- Boat fixtures, protocol tests or credential-gated live tests;
+- Boat operator documentation under `docs/providers`;
+- any live-certified Boat capability or release artifact.
 
-## Implementation goals and next steps
+## Implementation milestones
 
-| Milestone | Concrete deliverable and exit gate |
+| Milestone | Deliverable and exit gate |
 | --- | --- |
-| M0: provider agreement | **Complete for the three primary questions.** Same-key create/fork replay and same-target DELETE replay are supported; immutable snapshot/environment selection is not yet supported and is on the roadmap. Public documentation and live failure-injection evidence still gate promotion. |
-| M1: offline candidate | Proposed `boat` external adapter in `adapters/official`, pinned SDK/worker, explicit endpoint/wallet, action-scoped credential reference, bounded state ledger and no live calls. Fixtures cover lost create response, expired idempotency, lost delete response, blocked deletion, scope expiry, immutable-template races, partial transfer and setup failure. Missing guarantees fail closed. |
-| M2: disposable execution | Enforce OCI controls; verify workspace/image/worker digests; preserve exact argv and declared environment; collect bounded logs/artifacts; require itemized completed cleanup. Distinguish VM ready, setup done and worker ready. No task-secret snapshots or retained VM claims. |
-| M3: authorized live certification | Follow existing WorkCell live-provider gates; propose `BOAT_API_KEY` plus `WORKCELL_BOAT_LIVE=1` and the global `WORKCELL_LIVE_AUTHORIZED=1` (the Boat gate is not implemented). Use one small machine, short TTL, immutable harmless fixture and unconditional cleanup. Certify actual credential scopes, resource enforcement, cancellation, restart recovery, export and cleanup on an isolated account with explicit cost limits. Attach evidence for the exact adapter/worker versions. Do not promote on fixture results alone. |
-| M4: preservation extension | Add provider-neutral snapshot ownership, retention deadline, cleanup handle and honest reconstruction status to the existing preservation flow. Test no-secret snapshot capture, integrity, expiry and recovery. Use snapshot file access for bounded evidence retrieval; account ZDR remains operator policy. |
+| M0: research refresh | **Complete.** Current Workcell/Kujo baselines, Boat OpenAPI/docs, SDK 1.17.0, feature gates and source hashes are recorded. Founder answers remain preserved as direct confirmation. |
+| M1: offline adapter | Add the Boat manifest/wrapper, exact dependency pin or reviewed direct client, strict profile, durable state ledger and deterministic fake transport. Cover atomic labels, pagination, lost create response, expired idempotency, cancelled create, delete replay, scope/plan failures, partial transfer and setup failure. No account required. |
+| M2: disposable execution | Add the digest-verified worker, exact OCI invocation, workspace/image verification, detached command lifecycle, cancellation, bounded logs/artifacts and unconditional deletion. Default to `small`, `noEnv: true`, `snapshots: false`, short TTL and no task secrets. |
+| M3a: baseline live certification | On the trial or $20 plan, use one harmless small sandbox. Certify key scope, create/retry, labels/inventory, worker readiness, Docker controls, cancellation, export, usage and repeated DELETE cleanup. Report provider-level network controls unsupported unless `GET /limits` says otherwise. |
+| M3b: enhanced network certification | Only with the network-controls feature, create with outbound `deny` and inbound `boat-only`, verify `enforced`, test allowed Boat control traffic and denied workload traffic, then clean up. Do not make this a prerequisite for the baseline adapter. |
+| M4: retention extension | Add provider-neutral retain/snapshot semantics, use saved snapshots only with immutable-selection caveats, verify bounded evidence retrieval, retention expiry and later deletion. This is separate from disposable execution. |
 
-Integration ideas worth keeping: clean reusable toolchain templates; many independent disposable executions; stopped-snapshot evidence extraction; per-run usage reporting; optional lifecycle webhooks after polling is correct. Boat's integrated agent harnesses may support a later explicit workload mode, but should not replace WorkCell's deterministic command contract or expand this project into an agent orchestrator.
+The best next step is M1. The current API closes enough of the earlier ownership and cancellation gaps to build the offline adapter without changing the Workcell protocol first. The one provider question still worth sending Boat is whether create can accept an immutable saved-snapshot ID, or whether such a selector now has a committed delivery target.
 
-## Founder clarification
+## Founder clarification retained
 
-The user sent the three recovery questions to Boat and supplied the founder's reply on September 30:
+On 2026-09-30 the user supplied Boat's founder response:
 
-1. Create and fork recover by retrying the same `Idempotency-Key`; the retry returns the same sandbox. This matches the public idempotency documentation and its 24-hour retention period.
-2. Re-send DELETE for the sandbox ID; it returns the same deletion operation. Treat this direct confirmation as a testable contract until the public reference states it explicitly.
-3. Atomic immutable snapshot/environment selection is not available yet and is on the roadmap.
+1. Create and fork recover by retrying the same `Idempotency-Key`; the retry returns the same sandbox.
+2. Re-send DELETE for the sandbox ID; it returns the same deletion operation.
+3. Atomic immutable snapshot/environment selection was not available and was on the roadmap.
 
-This closes the provider-question milestone. It does not replace offline failure injection or credential-gated live certification.
+The first answer remains publicly documented. The second remains a testable direct contract rather than an explicit public replay guarantee. The third remains unresolved in the current create schema.
 
-## Verification and evidence boundaries
+## Evidence boundary
 
-Reviewed the current documentation index, API/OpenAPI, SDK documentation and npm generated declarations, plus WorkCell source changes since the original report. Public document hashes and package identity are recorded in the source index. Local Markdown links and whitespace are checked for this documentation-only change. No provider account, credential, billable sandbox, deployment, or runtime integration test was used. Provider documentation describes behavior; live certification must establish observed behavior separately.
+This refresh used current public documentation, OpenAPI, npm/PyPI package metadata and local Workcell source. It did not use a Boat account, API key, billable sandbox or live provider call. Provider documents are claims until live certification records the observed behavior. Offline adapter success will not certify isolation, retention, billing or cleanup on Boat.

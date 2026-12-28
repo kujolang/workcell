@@ -40,7 +40,7 @@ function callAsync(provider, runId, operation, payload, profile = { fixture_mode
   });
 }
 
-for (const provider of ['e2b', 'vercel-sandbox', 'daytona']) {
+for (const provider of ['e2b', 'vercel-sandbox', 'daytona', 'boat']) {
   test(`${provider} describes and resolves offline`, () => {
     assert.equal(call(provider, 'describe').result.data.adapter.id, provider);
     const resolved = call(provider, 'resolve', { requirements, intent: {} });
@@ -206,7 +206,7 @@ test('official destroy rejects a mismatched ownership tuple before deletion', ()
 });
 
 test('official manifests pin their executable wrapper digests', async () => {
-  for (const provider of ['e2b', 'vercel-sandbox', 'daytona']) {
+  for (const provider of ['e2b', 'vercel-sandbox', 'daytona', 'boat']) {
     const manifest = JSON.parse(await readFile(path.join(root, provider, 'manifest.json'), 'utf8'));
     const executable = await readFile(path.join(root, provider, manifest.executable));
     assert.equal(manifest.digest, `sha256:${createHash('sha256').update(executable).digest('hex')}`);
@@ -216,7 +216,7 @@ test('official manifests pin their executable wrapper digests', async () => {
 test('official runtime integrity verification fails closed on tampering', async () => {
   const temporaryRoot = await mkdtemp(path.join(os.tmpdir(), 'workcell-adapter-integrity-'));
   await mkdir(path.join(temporaryRoot, 'runtime'));
-  for (const relative of ['runtime/adapter.mjs', 'runtime/protocol.mjs', 'runtime/providers.mjs', 'package.json', 'npm-shrinkwrap.json']) {
+  for (const relative of ['runtime/adapter.mjs', 'runtime/protocol.mjs', 'runtime/providers.mjs', 'runtime/boat.mjs', 'runtime/boat-worker.py', 'package.json', 'npm-shrinkwrap.json']) {
     await copyFile(path.join(root, relative), path.join(temporaryRoot, relative));
   }
   const verifier = path.join(root, 'runtime', 'verify-integrity.sh');

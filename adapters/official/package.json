@@ -1,7 +1,7 @@
 {
   "name": "@kujolang/workcell-official-adapters",
   "version": "0.1.0",
-  "description": "Integrity-pinned official E2B, Vercel Sandbox, and Daytona adapters for WorkCell",
+  "description": "Integrity-pinned official E2B, Vercel Sandbox, Daytona, and Boat adapters for WorkCell",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -15,13 +15,15 @@
     "e2b/",
     "vercel-sandbox/",
     "daytona/",
+    "boat/",
     "vendor/",
     "npm-shrinkwrap.json"
   ],
   "bin": {
     "workcell-backend-e2b": "e2b/workcell-backend-e2b",
     "workcell-backend-vercel-sandbox": "vercel-sandbox/workcell-backend-vercel-sandbox",
-    "workcell-backend-daytona": "daytona/workcell-backend-daytona"
+    "workcell-backend-daytona": "daytona/workcell-backend-daytona",
+    "workcell-backend-boat": "boat/workcell-backend-boat"
   },
   "publishConfig": {
     "access": "public",

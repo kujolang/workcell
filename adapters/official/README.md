@@ -2,7 +2,9 @@
 
 These external adapters implement `workcell-backend/v1alpha1` without adding Node or provider SDKs to WorkCell core. Versions are pinned in the publishable `npm-shrinkwrap.json`, which is included in the integrity chain and installed archives. Install with `npm ci`, then pass the selected `manifest.json` explicitly to WorkCell.
 
-Credentials are references only: `env:E2B_API_KEY`, `env:VERCEL_OIDC_TOKEN`, or `env:DAYTONA_API_KEY`. Values are inherited only by the adapter process and never enter definitions, profiles, receipts, or protocol payloads.
+Credentials are references only: `env:E2B_API_KEY`, `env:VERCEL_OIDC_TOKEN`, `env:DAYTONA_API_KEY`, or `env:BOAT_API_KEY`. Values are inherited only by the adapter process and never enter definitions, profiles, receipts, or protocol payloads.
+
+The experimental Boat adapter is version 0.1.0 and targets the reviewed 2026-12-27 OpenAPI directly. It intentionally does not bundle `@boatdev/sdk`: direct `fetch` lets the adapter reject redirects, bound response bodies, send exact idempotency and delete-confirmation headers, and control transfer limits without relying on generated buffering behavior. See [the Boat provider guide](../../docs/providers/boat.md).
 
 All adapters provide deterministic `fixture_mode` tests without network access. Live tests are opt-in and must prove capability resolution, declared-only export, offline receipt verification, and zero owned resources after cleanup. Conformance is compatibility evidence, not a security certification; receipts record provider controls as provider-claimed unless WorkCell can inspect them.
 

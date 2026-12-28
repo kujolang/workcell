@@ -24,10 +24,12 @@ verify() {
   fi
 }
 
-verify "runtime/adapter.mjs" "37a2f18269f61e4062f30ffe3d364d45f97abfaae16a6c1423e135a276af4779"
-verify "runtime/protocol.mjs" "31c5887eda1d29a1a73e1e248025a8c6ca91caf7a6081356ab309e2ce6e32fe7"
+verify "runtime/adapter.mjs" "10a253b396d31f8e7f4099809fa5eecb347ae031370a0c698bbecc85dcf74873"
+verify "runtime/protocol.mjs" "cb3baecf65928019780633ef10f9f21b604e57483f58b9d1485d2244da58aad2"
 verify "runtime/providers.mjs" "16ee2fe2c50586468981eebe52e58b085e572991114de944be054f40568787f4"
-verify "package.json" "d204c260104007d7f2beb7cf0a1b7fdbd5fdc827d0f834621671b20eeb1ccd3a"
+verify "runtime/boat.mjs" "20b485597440ea6cc85ca0aa23ee0420583201299fd85b0553894b4298ddb282"
+verify "runtime/boat-worker.py" "d50097d2408feb9bc27a84d5f6654a9db2d99984015cee38ac41b24de54ac875"
+verify "package.json" "62546125212cadc3bc8dc459162936b4fdd253c5bdf428a5a9f501b1a817061b"
 verify "npm-shrinkwrap.json" "9704073640c18e1425c0838ea4a138d9fff2d70f0a7ce4bb55b93ea392132a4c"
 verify "runtime/verify-dependencies.mjs" "f1a0a4281116850cb1a18e8176fa8436ca2ec4d352c52f1126c8d34f449766dc"
 verify "runtime/dependencies.sha256" "70896e67d70207e4bc865074d7a3fa652e05339d055da9cd1859dd54ad3f8575"

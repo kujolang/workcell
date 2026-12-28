@@ -7,7 +7,8 @@ export const CONTRACT = 'workcell-backend/v1alpha1';
 const PROVIDERS = {
   e2b: { version: '2.68.0', api: 'e2b-sdk/2.68.0', substrate: 'provider-claimed-firecracker', credential: 'E2B_API_KEY', costClass: 'per-second-compute' },
   'vercel-sandbox': { version: '3.2.1', api: '@vercel/sandbox/3.2.1', substrate: 'provider-claimed-firecracker', credential: 'VERCEL_OIDC_TOKEN', costClass: 'composite-platform' },
-  daytona: { version: '0.240.0', api: '@daytona/sdk/0.240.0', substrate: 'provider-reported-sandbox-class', credential: 'DAYTONA_API_KEY', costClass: 'provisioned-compute' }
+  daytona: { version: '0.240.0', api: '@daytona/sdk/0.240.0', substrate: 'provider-reported-sandbox-class', credential: 'DAYTONA_API_KEY', costClass: 'provisioned-compute' },
+  boat: { version: '0.1.0', api: 'boat-openapi/2026-12-27', substrate: 'provider-claimed-bare-metal-vm-plus-worker-container', credential: 'BOAT_API_KEY', costClass: 'machine-time' }
 };
 
 export function envelope(req, ok, data = {}, error = undefined, status = ok ? 'ok' : 'failed') {
@@ -34,14 +35,16 @@ const BASE = new Set(['lifecycle.provision', 'lifecycle.terminate', 'lifecycle.d
 const DIRECT = {
   e2b: new Set([...BASE, 'network.none']),
   'vercel-sandbox': new Set([...BASE, 'compute.cpu_limit', 'network.none', 'network.allowlist.domain']),
-  daytona: new Set([...BASE, 'compute.cpu_limit', 'compute.memory_limit', 'network.none', 'network.allowlist.domain', 'image.oci'])
+  daytona: new Set([...BASE, 'compute.cpu_limit', 'compute.memory_limit', 'network.none', 'network.allowlist.domain', 'image.oci']),
+  boat: new Set([...BASE, 'compute.cpu_limit', 'compute.memory_limit', 'compute.pid_limit', 'network.none', 'image.oci', 'image.digest', 'filesystem.read_only_root', 'filesystem.tmpfs', 'filesystem.writable_paths'])
 };
 
 const COMMON_PROFILE_KEYS = new Set(['credential_ref', 'endpoint', 'fixture_cancelled', 'fixture_exit_code', 'fixture_mode', 'fixture_stderr', 'fixture_stdout', 'fixture_timed_out', 'guarantees', 'policy', 'provider_project', 'region']);
 const PROVIDER_PROFILE_KEYS = {
   e2b: new Set(['sandbox_timeout_ms', 'template']),
   'vercel-sandbox': new Set(['image']),
-  daytona: new Set([])
+  daytona: new Set([]),
+  boat: new Set(['delete_timeout_ms', 'monitoring', 'no_env', 'org', 'poll_interval_ms', 'provision_timeout_ms', 'snapshots', 'state_dir', 'ttl_seconds', 'type', 'worker_sha256'])
 };
 
 export function validateProfile(provider, profile) {
@@ -49,6 +52,24 @@ export function validateProfile(provider, profile) {
   const allowed = new Set([...COMMON_PROFILE_KEYS, ...PROVIDER_PROFILE_KEYS[provider]]);
   const unknown = Object.keys(profile).filter((key) => !allowed.has(key));
   if (unknown.length > 0) throw Object.assign(new Error(`unknown ${provider} profile field(s): ${unknown.sort().join(', ')}`), { code: 'PROFILE_INVALID' });
+  if (provider === 'boat') {
+    let endpoint;
+    try { endpoint = new URL(profile.endpoint || 'https://boat.dev/api/v1'); } catch { throw Object.assign(new Error('boat endpoint is invalid'), { code: 'PROFILE_INVALID' }); }
+    if (endpoint.protocol !== 'https:' || endpoint.username || endpoint.password || endpoint.hash || endpoint.search || endpoint.pathname.replace(/\/$/, '') !== '/api/v1') throw Object.assign(new Error('boat endpoint must be an HTTPS /api/v1 origin without credentials, query, or fragment'), { code: 'PROFILE_INVALID' });
+    if (endpoint.hostname === 'localhost' || endpoint.hostname.endsWith('.localhost')) throw Object.assign(new Error('boat endpoint cannot use localhost'), { code: 'PROFILE_INVALID' });
+    if (profile.fixture_mode !== true && endpoint.hostname !== 'boat.dev') throw Object.assign(new Error('boat live endpoint override is not enabled in adapter 0.1.0'), { code: 'PROFILE_INVALID' });
+    if (profile.fixture_mode !== true && !profile.state_dir) throw Object.assign(new Error('boat live profile requires state_dir'), { code: 'PROFILE_INVALID' });
+    if (profile.state_dir && (!path.isAbsolute(profile.state_dir) || ['/','/tmp','/var/tmp'].includes(path.resolve(profile.state_dir)))) throw Object.assign(new Error('boat state_dir must be a specific absolute path'), { code: 'PROFILE_INVALID' });
+    if (profile.state_dir && (path.resolve(profile.state_dir) === process.cwd() || path.resolve(profile.state_dir).startsWith(`${process.cwd()}${path.sep}`))) throw Object.assign(new Error('boat state_dir must stay outside the active source checkout'), { code: 'PROFILE_INVALID' });
+    if ((profile.type || 'small') !== 'small') throw Object.assign(new Error('boat adapter 0.1.0 certifiable profile supports only small'), { code: 'PROFILE_INVALID' });
+    const ttl = profile.ttl_seconds ?? 600;
+    if (!Number.isSafeInteger(ttl) || ttl < 60 || ttl > 3600) throw Object.assign(new Error('boat ttl_seconds must be between 60 and 3600'), { code: 'PROFILE_INVALID' });
+    if (profile.no_env !== undefined && profile.no_env !== true) throw Object.assign(new Error('boat disposable profile requires no_env true'), { code: 'PROFILE_INVALID' });
+    if (profile.snapshots !== undefined && profile.snapshots !== false) throw Object.assign(new Error('boat disposable profile requires snapshots false'), { code: 'PROFILE_INVALID' });
+    if (profile.monitoring !== undefined && profile.monitoring !== true) throw Object.assign(new Error('boat disposable profile requires monitoring true'), { code: 'PROFILE_INVALID' });
+    if (profile.region || profile.provider_project) throw Object.assign(new Error('boat does not implement region or provider_project routing'), { code: 'PROFILE_INVALID' });
+    return;
+  }
   for (const field of ['endpoint', 'provider_project', 'region']) {
     if (profile[field] && provider !== 'daytona') throw Object.assign(new Error(`${provider} does not implement profile field ${field}`), { code: 'PROFILE_INVALID' });
   }
@@ -60,7 +81,7 @@ export function resolve(provider, req) {
   const fixture = req.profile.fixture_mode === true;
   const guarantees = req.profile.guarantees || {};
   const caps = (req.payload.requirements || []).map((wanted) => {
-    const direct = fixture || DIRECT[provider].has(wanted.id);
+    const direct = fixture || (DIRECT[provider].has(wanted.id) && (provider !== 'boat' || boatRequirement(wanted)));
     const guaranteed = Object.hasOwn(guarantees, wanted.id) && JSON.stringify(guarantees[wanted.id]) === JSON.stringify(wanted.value);
     const accepted = direct || guaranteed;
     return {
@@ -75,6 +96,20 @@ export function resolve(provider, req) {
     };
   });
   return { identity: identity(provider), capabilities: caps, resolved_plan: req.payload.intent || {}, volatile_fields: ['provider_resource_id', 'region', 'startup_time'], cost: { status: 'unknown', class: PROVIDERS[provider].costClass, amount: null, usage: [], source: 'provider-not-reported' } };
+}
+
+function boatRequirement(wanted) {
+  if (wanted.id === 'compute.cpu_limit') return typeof wanted.value === 'number' && wanted.value > 0 && wanted.value <= 2;
+  if (wanted.id === 'compute.memory_limit') { const match = /^([1-9][0-9]*)([mg])$/i.exec(String(wanted.value)); return Boolean(match) && Number(match[1]) * (match[2].toLowerCase() === 'g' ? 1024 : 1) <= 4096; }
+  if (wanted.id === 'compute.pid_limit') return Number.isSafeInteger(wanted.value) && wanted.value > 0 && wanted.value <= 4096;
+  if (wanted.id === 'execution.timeout') return Number.isSafeInteger(wanted.value) && wanted.value > 0 && wanted.value <= 540_000;
+  if (wanted.id === 'logs.bounded') return Number.isSafeInteger(wanted.value) && wanted.value > 0 && wanted.value <= 8_388_608;
+  if (wanted.id === 'network.none') return JSON.stringify(wanted.value) === JSON.stringify({ mode: 'deny-all' });
+  if (wanted.id === 'filesystem.tmpfs') return JSON.stringify(wanted.value) === JSON.stringify(['/tmp']);
+  if (wanted.id === 'filesystem.writable_paths') return JSON.stringify(wanted.value) === JSON.stringify(['/workspace']);
+  if (wanted.id === 'image.oci') return typeof wanted.value === 'string' && wanted.value.length > 0 && wanted.value.length <= 512;
+  if (wanted.id === 'image.digest') return /^sha256:[0-9a-f]{64}$/.test(String(wanted.value));
+  return true;
 }
 
 export function credential(req, provider) {

@@ -12,7 +12,7 @@ jq -e '.schema == "workcell-adapter-provenance/v1" and .signature.status == "not
 mkdir -p "$TMP/install"
 npm install --ignore-scripts --no-audit --no-fund --prefix "$TMP/install" "$archive"
 package_root="$TMP/install/node_modules/@kujolang/workcell-official-adapters"
-for provider in e2b vercel-sandbox daytona; do
+for provider in e2b vercel-sandbox daytona boat; do
   executable="$package_root/$provider/workcell-backend-$provider"
   test -x "$executable"
   expected="$(jq -r '.digest | sub("^sha256:"; "")' "$package_root/$provider/manifest.json")"

@@ -2,7 +2,7 @@
 set -eu
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 VERIFY="$ROOT/runtime/verify-integrity.sh"
-EXPECTED_VERIFY="7a6f44686b305e41051c485ce51d1f83877b21e0645d350b9fcc1b208c56a4c4"
+EXPECTED_VERIFY="faca980182dae6af284687d5185005005b34a52cf6b578c70681835d3178dc83"
 if [ ! -f "$VERIFY" ]; then
   echo "WorkCell adapter integrity verifier is missing" >&2
   exit 70

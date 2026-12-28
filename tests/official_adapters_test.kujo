@@ -8,7 +8,7 @@ func expect(label, condition) {
     if condition {passed = passed + 1; print("PASS " + label)} else {failed = failed + 1; print("FAIL " + label)}
 }
 
-providers := ["e2b", "vercel-sandbox", "daytona"]
+providers := ["e2b", "vercel-sandbox", "daytona", "boat"]
 mut i := 0
 while i < len(providers) {
     provider := providers[i]

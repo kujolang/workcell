@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 import { assertDestroyOwnership, describe, envelope, event, fixture, readRequest, redactError, resolve, validateProfile } from './protocol.mjs';
 import { daytona, e2b, vercel } from './providers.mjs';
+import { boat } from './boat.mjs';
 
 const provider = process.argv[2];
-const implementations = { e2b, 'vercel-sandbox': vercel, daytona };
+const implementations = { e2b, 'vercel-sandbox': vercel, daytona, boat };
 
 let req;
 try {

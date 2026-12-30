@@ -1,111 +1,218 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=1920, height=1080" />
-    <script src="node_modules/gsap/dist/gsap.min.js"></script>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
+<head>
+<meta charset="utf-8">
+<title>Workcell × Boat</title>
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:Departure;src:url(assets/fonts/DepartureMono-Regular.woff2)}
+@font-face{font-family:Plex;src:url(assets/fonts/ibm-plex-mono.woff2)}
+body{margin:0;background:#071236}
+#root,canvas{width:1920px;height:1080px;overflow:hidden;position:absolute}
+img{display:none}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-start="0" data-duration="26.5">
+<canvas id="screen" width="1920" height="1080"></canvas>
+<img id="dog" src="assets/images/golden-retriever-jetski.webp" alt="">
+<img id="boat" src="assets/logos/boat-mark.svg" alt="">
+<img id="kujo" src="assets/logos/kujo.svg" alt="">
+<audio class="clip" id="mix" data-start="0" data-duration="26.5" data-track-index="1" src="assets/audio/launch-v2.m4a"></audio>
+</div>
+<script>
+const el=id=>document.getElementById(id), c=el('screen').getContext('2d')
+const ice='#f6fbff', blue='#264ac5', dark='#071236', mist='#aacbff'
+const {sin,cos,PI,floor}=Math, clamp=x=>Math.max(0,Math.min(1,x))
+const ease=x=>1-(1-clamp(x))**4
+function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+function type(str,x,y,size,color=ice,align='center',font='Departure'){
+  c.font=size+'px '+font
+  c.textAlign=align
+  c.textBaseline='middle'
+  c.fillStyle=color
+  if(size>=70 && color===ice){
+    c.fillStyle='#020821';c.fillText(str,x+8,y+12)
+    c.fillStyle=blue;c.fillText(str,x+4,y+6)
+    c.fillStyle=color
+  }
+  c.fillText(str,x,y)
+}
+function glow(x,y,r){
+  const g=c.createRadialGradient(x,y,0,x,y,r)
+  g.addColorStop(0,'#6da4ffb0');g.addColorStop(1,'#275bec00')
+  rect(x-r,y-r,2*r,2*r,g)
+}
+function star(x,y,r){
+  if(r<=0)return
+  rect(x-r,y-2,r*2,4,ice);rect(x-2,y-r,4,r*2,ice)
+  rect(x-r*.18,y-r*.18,r*.36,r*.36,ice)
+}
+function burst(x,y,t){
+  if(t<0||t>.78)return
+  const p=t/.78
+  c.save();c.translate(x,y);c.globalAlpha=1-p
+  glow(0,0,240)
+  for(let i=0;i<24;i++){
+    c.rotate(PI/12)
+    rect(40+ease(p)*(112+i%3*32),-4,(1-p)*(i%2?60:154),8,i%3?ice:mist)
+  }
+  star(0,0,152*(1-p)**4);c.restore()
+}
+// Render the sea at quarter resolution so crests break into pixel clusters.
+const sea=document.createElement('canvas')
+sea.width=480;sea.height=270
+const water=sea.getContext('2d')
+function ocean(t,horizon,moon,hero=false){
+  const H=horizon/4
+  water.clearRect(0,0,480,270)
+  if(!hero){
+    rect(0,0,1920,1080,dark);glow(moon,horizon-110,740)
+    for(let i=0;i<100;i++)star(i*773%1919,i*431%horizon,2+12*Math.max(0,sin(i+t*3))**16)
+    c.fillStyle='#dcecff';c.beginPath();c.arc(moon,horizon-64,152,0,2*PI);c.fill()
+    for(let i=0;i<74;i++){
+      const dy=i*4-148, dx=Math.sqrt(152**2-dy**2)
+      rect(moon-dx,horizon-64+dy,dx*2,2,'#739af452')
+    }
+  }
+  for(let j=0;j<39;j++){
+    const z=j/38,y=H+(274-H)*z*z, a=1+z*z*6
+    const speed=t*(1.7+z*3.4)
+    for(let x=0;x<480;x+=2){
+      const swell=sin(x*.042+j*.85+speed)+.46*sin(x*.109-j+speed*1.44)
+      const ripple=sin(x*.37+speed*2+j*11)+sin(x*.19+j*7-speed)
+      const top=floor(y+a*swell+ripple*z)
+      const shine=Math.abs(x-moon/4+sin(j*12+speed)*18)<12+z*60
+      water.fillStyle=['#081849','#102865','#143680','#122d76','#1b4297'][j%5]
+      water.fillRect(x,top,2,23)
+      water.fillStyle=shine&&ripple>-.3?ice:swell+ripple*.31>1.22?'#b0deff':ripple>.5?'#497cee':'#214cb0'
+      water.fillRect(x,top,2,1+floor(z*1.8))
+    }
+  }
+  c.imageSmoothingEnabled=false;c.drawImage(sea,0,0,1920,1080);c.imageSmoothingEnabled=true
+}
+function ride(t){
+  const bob=10*sin(t*4)+4*sin(t*8)
+  c.save();c.translate(0,bob)
+  c.drawImage(el('dog'),-95,-52,2100,1183)
+  c.drawImage(el('boat'),205,120,165,154)
+  c.restore()
+  c.save();c.beginPath();c.moveTo(0,995);c.lineTo(580,1025+bob);c.lineTo(1150,820+bob)
+  c.lineTo(1170,655+bob);c.lineTo(1920,655+bob);c.lineTo(1920,1080);c.lineTo(0,1080);c.clip()
+  ocean(t,670,1500,true);c.restore()
+  for(let i=0;i<540;i++){
+    const p=(t*(.92+i%7*.13)+i*.618)%1
+    const bow=i%3===0
+    const x=(bow?1140:390)-p*(340+i%101*6)
+    const y=(bow?877:980)+bob+55*sin(i*357)-4*p*(1-p)*(bow?95:300)*(i%41/41)+p*170
+    rect(floor(x/4)*4,floor(y/4)*4,6+i%6*3,4+i%4*2,i%4?ice:mist)
+  }
+  const g=c.createLinearGradient(910,0,1350,0)
+  g.addColorStop(0,'#07123600');g.addColorStop(1,'#071236f5')
+  rect(910,0,1010,1080,g)
+}
+function hero(t,finish){
+  ride(t)
+  const x=1480+410*(1-ease(t/.45))
+  if(!finish){
+    type('OFFICIAL INTEGRATION',x,223,42,mist)
+    type('WORKCELL',x,411,142)
+    type('× BOAT',x,573,142)
+    type('What did your agent',x,782,49)
+    type('leave behind?',x,845,49)
+    burst(280,190,t-.48);burst(x+294,548,t-2.54)
+  }else{
+    rect(x-369,252,738,536,ice);rect(x-361,260,722,520,blue)
+    ;['INSTALL.','SELECT BOAT.','RUN.'].forEach((s,i)=>{
+      type(s,x,389+i*130,88,i===1?ice:'#daeaff')
+    })
+    burst(x-365,262,t-.2)
+  }
+}
+function course(t){
+  ocean(t,600,1450)
+  type('ONE WORKLOAD CONTRACT',960,137,109)
+  type('Set the rules once for every test run.',960,270,51,mist)
+  const x=190+1470*(t/6),y=718+sin(t*4)*24
+  // The sailboat throws a widening wake as each choice lights up.
+  for(let i=0;i<380;i++){
+    const p=(i*.619+t*1.6)%1
+    rect(x-p*820,y+65+p*(100*sin(i*81)+46)+12*cos(i+t*4),4+(1-p)*31,6,i%4?mist:ice)
+  }
+  c.save();c.translate(x,y);c.rotate(.08*sin(t*4));c.filter='brightness(0) invert(1)'
+  c.drawImage(el('boat'),-100,-110,200,200);c.restore()
+  ;[['COMMAND','npm test'],['TIME LIMIT','120 sec'],['KEEP','report.xml']].forEach(([label,val],i)=>{
+    const pos=390+i*570,dt=t-[.6,2.8,4.05][i]
+    const Y=430+12*sin(t*3+i)+80*(1-ease((t-.13*i)/.52))
+    rect(pos-235,Y-81,470,162,dt<0?'#5674b6':ice)
+    rect(pos-229,Y-75,458,150,dt<0?dark:blue)
+    type(label,pos,Y-34,31,mist)
+    type(val,pos,Y+27,54)
+    burst(pos+210,Y-57,dt)
+  })
+}
+function receipt(t){
+  ocean(t+6,645,1390)
+  type('KEEP THE REPORT.',750,157,114)
+  type('CHECK THE RECEIPT.',750,301,108)
+  const y=480+320*(1-ease(t/.65))+7*sin(t*3)
+  rect(214,y+16,1070,414,dark);rect(195,y,1070,414,ice)
+  for(let j=0;j<53;j++)rect(195+j*20,y+409,10,11,ice)
+  ;[['FILE SAVED','report.xml'],['COMMAND','npm test'],['SANDBOX','Deleted']].forEach(([a,b],i)=>{
+    const d=t-[.3,1.8,3.35][i]
+    const Y=y+78+i*127
+    type(a,260,Y,39,blue,'left')
+    if(d>0){
+      type(b,1190,Y,52,dark,'right')
+      burst(1260,Y,d)
+    }
+    if(i<2)rect(260,Y+64,930,3,'#acbae0')
+  })
+}
+function terminal(t){
+  ocean(t+10,765,1460)
+  rect(130,160,1660,694,mist);rect(136,166,1648,682,'#040d29')
+  rect(136,166,1648,96,blue)
+  type('WORKCELL  /  BOAT ADAPTER',202,214,43,ice,'left')
+  const lines=['npm ci --prefix adapters/official','workcell run --file workcell.json --repo . \\','  --profiles profiles.json --profile boat \\','  --manifest adapters/official/boat/manifest.json --summary']
+  lines.forEach((s,i)=>{
+    const p=clamp((t-i*.49)/.49)
+    if(p>0)type((i<2?'$ ':'  ')+s.slice(0,Math.ceil(s.length*p))+(p<1?'▌':''),200,363+i*90,42,ice,'left','Plex')
+  })
+  if(t>2.08)type('RUN VERIFIED    /    CLEANUP COMPLETE',200,759,45,'#96eeff','left')
+}
+function end(t){
+  ocean(t+14,812,960)
+  rect(0,0,1920,800,'#071236a6')
+  type('WORKCELL',960,194,76,mist)
+  const y=434
+  rect(340,y-87,174,174,ice);rect(1070,y-87,174,174,ice)
+  c.drawImage(el('kujo'),340,y-87,174,174)
+  c.drawImage(el('boat'),1080,y-77,154,154)
+  type('Kujo',556,y,135,ice,'left');type('×',960,y,95,mist)
+  type('Boat',1280,y,135,ice,'left')
+  type('github.com/kujolang/workcell',960,657,55)
+  burst(960,y,t)
+}
+function draw(t){
+  const scenes=[[0,hero],[4.5,course],[10.5,receipt],[15,terminal],[19.5,s=>hero(s,true)],[23.5,end]]
+  const [start,paint]=scenes.filter(([s])=>t>=s).pop()
+  paint(t-start)
+  for(const [cut] of scenes.slice(1)){
+    const p=(t-cut+.23)/.46
+    if(p>0&&p<1){
+      for(let y=0;y<1080;y+=12){
+        const x=4800*p-2460+floor(85*sin(y*.014+p*4)+22*sin(y*.07))
+        rect(x,y,2280,12,blue);rect(x+2200,y,110,12,ice)
       }
-      html,
-      body {
-        width: 1920px;
-        height: 1080px;
-        overflow: hidden;
-        background: #000;
-      }
-      #root {
-        position: relative;
-        width: 1920px;
-        height: 1080px;
-        overflow: hidden;
-        background: #0F1634;
-      }
-      .scene {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-      }
-    </style>
-  </head>
-  <body>
-    <div
-      id="root"
-      data-composition-id="main"
-      data-start="0"
-      data-duration="24"
-      data-width="1920"
-      data-height="1080"
-    >
-      <div
-        id="el-01-launch"
-        class="scene"
-        data-composition-id="01-launch"
-        data-composition-src="compositions/frames/01-launch.html"
-        data-start="0"
-        data-duration="6.6"
-        data-track-index="0"
-      ></div>
-
-      <div
-        id="el-02-contract"
-        class="scene"
-        data-composition-id="02-contract"
-        data-composition-src="compositions/frames/02-contract.html"
-        data-start="6"
-        data-duration="6.6"
-        data-track-index="1"
-      ></div>
-
-      <div
-        id="el-03-controls"
-        class="scene"
-        data-composition-id="03-controls"
-        data-composition-src="compositions/frames/03-controls.html"
-        data-start="12"
-        data-duration="6.6"
-        data-track-index="0"
-      ></div>
-
-      <div
-        id="el-04-install"
-        class="scene"
-        data-composition-id="04-install"
-        data-composition-src="compositions/frames/04-install.html"
-        data-start="18"
-        data-duration="6"
-        data-track-index="1"
-      ></div>
-
-      <audio
-        id="launch-soundtrack"
-        class="clip"
-        data-start="0"
-        data-duration="24"
-        data-track-index="10"
-        src="assets/audio/workcell-boat-launch.wav"
-        preload="auto"
-      ></audio>
-
-    </div>
-
-    <script>
-      window.__timelines = window.__timelines || {};
-      window.__timelines["main"] = gsap.timeline({ paused: true });
-      // ── frame transitions (injected by transitions.mjs) ──
-      (function () { var tl = window.__timelines["main"];
-        tl.to("#el-01-launch", { filter: "blur(10px)", scale: 1.03, opacity: 0, duration: 0.6, ease: "power2.inOut" }, 6);
-        tl.fromTo("#el-02-contract", { filter: "blur(10px)", scale: 0.97, opacity: 0 }, { filter: "blur(0px)", scale: 1, opacity: 1, duration: 0.6, ease: "power2.inOut" }, 6);
-        tl.to("#el-02-contract", { filter: "blur(10px)", scale: 1.03, opacity: 0, duration: 0.6, ease: "power2.inOut" }, 12);
-        tl.fromTo("#el-03-controls", { filter: "blur(10px)", scale: 0.97, opacity: 0 }, { filter: "blur(0px)", scale: 1, opacity: 1, duration: 0.6, ease: "power2.inOut" }, 12);
-        tl.to("#el-03-controls", { filter: "blur(10px)", scale: 1.03, opacity: 0, duration: 0.6, ease: "power2.inOut" }, 18);
-        tl.fromTo("#el-04-install", { filter: "blur(10px)", scale: 0.97, opacity: 0 }, { filter: "blur(0px)", scale: 1, opacity: 1, duration: 0.6, ease: "power2.inOut" }, 18);
-        tl.to({}, { duration: 24 }, 0); // full-span anchor — main.duration() == composition total (Studio master duration)
-      })();
-    </script>
-  </body>
+    }
+  }
+}
+const clock={time:0}
+const timeline=gsap.timeline({paused:true})
+timeline.to(clock,{time:26.5,duration:26.5,ease:'none',onUpdate:()=>draw(clock.time)})
+window.__timelines={main:timeline}
+Promise.all([document.fonts.load('100px Departure'),document.fonts.load('42px Plex'),...Array.from(document.images,i=>i.decode())]).then(()=>draw(clock.time))
+</script>
+</body>
 </html>

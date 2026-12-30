@@ -1,0 +1,7 @@
+Your agent just finished a job on Boat. What did it leave behind?
+
+With Workcell, you decide before it starts. Set a time limit. Pick the files you want back.
+
+When the sandbox is gone, you still have the test report and a receipt that shows what ran and whether cleanup finished.
+
+Install the adapter. Select Boat. Run your next test with Workcell.
